@@ -490,7 +490,7 @@ def main(argv: list[str] | None = None) -> int:
         "--modo",
         choices=["button", "quiz", "on-open", "none"],
         default="button",
-        help="Como registrar conclusao no Moodle (padrao: button)",
+        help="Modo de conclusao no Moodle: button (padrao, slides/leituras), quiz (nota 0-100), on-open (leitura rapida) ou none (SCORM proprio)",
     )
     parser.add_argument("--quiz", help="Arquivo JSON com perguntas para --modo quiz")
     parser.add_argument("--nota-minima", type=int, default=70, help="Nota minima (%%) no modo quiz (padrao: 70)")
@@ -526,7 +526,14 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Erro: {exc}", file=sys.stderr)
         return 1
 
+    moodle_tips = {
+        "button": "Conclusao de atividade -> Exigir status: Concluida | Nota: 100.",
+        "quiz": "Nota -> Nota mais alta (max 100) | Conclusao -> Exigir status: Aprovado.",
+        "on-open": "Conclusao de atividade -> Exigir status: Concluida (ao abrir).",
+        "none": "Configure status e nota conforme seu script SCORM 1.2 proprio.",
+    }
     print(f"Pacote SCORM 1.2 gerado com sucesso: {out_zip}")
+    print(f"Recomendacao no Moodle (--modo {args.modo}): {moodle_tips[args.modo]}")
     return 0
 
 

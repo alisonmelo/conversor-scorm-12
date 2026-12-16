@@ -55,6 +55,19 @@
       courseIdHelp:
         "Usado no imsmanifest.xml e no nome do arquivo .zip baixado.",
       modeLegend: "Como o pacote deve registrar conclusão no Moodle?",
+      modeButtonBadge: "Recomendado: Slides e Leituras",
+      modeQuizBadge: "Recomendado: Avaliações com Nota",
+      modeOnOpenBadge: "Rápido: Avisos e Leituras",
+      modeNoneBadge: "Avançado: SCORM Próprio",
+      moodleGuideTitle: "Configuração recomendada no Moodle para este modo:",
+      moodleGuideButton:
+        "Conclusão de atividade -> Exigir status: Concluída. Nota -> Objetos de aprendizagem ou Nota mais alta (100).",
+      moodleGuideQuiz:
+        "Nota -> Nota mais alta (Nota máxima: 100). Conclusão de atividade -> Exigir status: Aprovado (ou nota mínima igual à do Quiz).",
+      moodleGuideOnOpen:
+        "Conclusão de atividade -> Exigir status: Concluída. Ideal para avisos ou materiais de leitura rápida.",
+      moodleGuideNone:
+        "Configure o status (Concluída/Aprovado) e a nota máxima conforme implementado no seu próprio script SCORM 1.2.",
       modeButtonTitle: "Botão de conclusão",
       modeButtonShort: "Mostra botão no canto para concluir (100%)",
       modeButtonDesc:
@@ -218,6 +231,19 @@
       courseIdHelp:
         "Used inside imsmanifest.xml and as the downloaded .zip filename.",
       modeLegend: "How should the package track completion in Moodle?",
+      modeButtonBadge: "Recommended: Slides & Readings",
+      modeQuizBadge: "Recommended: Graded Quizzes",
+      modeOnOpenBadge: "Quick: Notices & Readings",
+      modeNoneBadge: "Advanced: Custom SCORM",
+      moodleGuideTitle: "Recommended Moodle setting for this mode:",
+      moodleGuideButton:
+        "Activity completion -> Require status: Completed. Grading -> Learning Objects or Highest grade (100).",
+      moodleGuideQuiz:
+        "Grading -> Highest grade (Max grade: 100). Activity completion -> Require status: Passed (or match Quiz min score).",
+      moodleGuideOnOpen:
+        "Activity completion -> Require status: Completed. Ideal for notices or quick reference pages.",
+      moodleGuideNone:
+        "Configure completion status (Completed/Passed) and max grade according to your custom SCORM 1.2 script.",
       modeButtonTitle: "Completion button",
       modeButtonShort: "Subtle corner button marks completed (100%)",
       modeButtonDesc:
@@ -381,6 +407,19 @@
       courseIdHelp:
         "Se usa dentro de imsmanifest.xml y como nombre del archivo .zip descargado.",
       modeLegend: "¿Cómo debe registrar el paquete la finalización en Moodle?",
+      modeButtonBadge: "Recomendado: Diapositivas y Lecturas",
+      modeQuizBadge: "Recomendado: Evaluaciones con Nota",
+      modeOnOpenBadge: "Rápido: Avisos y Lecturas",
+      modeNoneBadge: "Avanzado: SCORM Propio",
+      moodleGuideTitle: "Configuración recomendada en Moodle para este modo:",
+      moodleGuideButton:
+        "Finalización de actividad -> Exigir estado: Completado. Calificación -> Objetos de aprendizaje o Calificación más alta (100).",
+      moodleGuideQuiz:
+        "Calificación -> Calificación más alta (Nota máxima: 100). Finalización de actividad -> Exigir estado: Aprobado.",
+      moodleGuideOnOpen:
+        "Finalización de actividad -> Exigir estado: Completado. Ideal para avisos o lecturas breves.",
+      moodleGuideNone:
+        "Configura el estado (Completado/Aprobado) y la nota máxima según tu propio script SCORM 1.2.",
       modeButtonTitle: "Botón de finalización",
       modeButtonShort: "Botón en la esquina marca completado (100%)",
       modeButtonDesc:

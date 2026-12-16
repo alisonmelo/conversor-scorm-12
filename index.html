@@ -470,6 +470,40 @@
       margin-bottom: 0.15rem;
     }
 
+    .mode-badge {
+      display: inline-block !important;
+      margin-top: 0.35rem;
+      padding: 0.14rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.74rem !important;
+      font-weight: 700;
+      background-color: var(--aponti-lavender-soft);
+      color: var(--aponti-indigo) !important;
+      border: 1px solid var(--border-hairline);
+    }
+
+    .mode-badge.is-recommended {
+      background-color: var(--aponti-gold-soft);
+      color: var(--ink-primary) !important;
+      border-color: #ebd162;
+    }
+
+    .moodle-mode-guide {
+      margin-top: 0.75rem;
+      padding: 0.7rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border-left: 4px solid var(--aponti-indigo);
+      background-color: var(--bg-subtle);
+      font-size: 0.86rem;
+      color: var(--ink-secondary);
+    }
+
+    .moodle-mode-guide strong {
+      color: var(--aponti-indigo);
+      display: block;
+      margin-bottom: 0.15rem;
+    }
+
     /* Quiz builder panel */
     .quiz-panel {
       border: 1px solid var(--border-hairline);
@@ -794,6 +828,7 @@
                 <span>
                   <strong data-i18n="modeButtonTitle">Botão de conclusão</strong>
                   <span data-i18n="modeButtonShort">Mostra botão no canto para concluir (100%)</span>
+                  <span class="mode-badge is-recommended" data-i18n="modeButtonBadge">Recomendado: Slides e Leituras</span>
                 </span>
               </label>
 
@@ -802,6 +837,7 @@
                 <span>
                   <strong data-i18n="modeQuizTitle">Atividade avaliativa (Quiz)</strong>
                   <span data-i18n="modeQuizShort">Adiciona perguntas com nota 0-100 no Moodle</span>
+                  <span class="mode-badge is-recommended" data-i18n="modeQuizBadge">Recomendado: Avaliações com Nota</span>
                 </span>
               </label>
 
@@ -810,6 +846,7 @@
                 <span>
                   <strong data-i18n="modeOnOpenTitle">Ao abrir a página</strong>
                   <span data-i18n="modeOnOpenShort">Marca concluído assim que o aluno abre</span>
+                  <span class="mode-badge" data-i18n="modeOnOpenBadge">Rápido: Avisos e Leituras</span>
                 </span>
               </label>
 
@@ -818,8 +855,14 @@
                 <span>
                   <strong data-i18n="modeNoneTitle">Não alterar HTML</strong>
                   <span data-i18n="modeNoneShort">Mantém seu código SCORM próprio intacto</span>
+                  <span class="mode-badge" data-i18n="modeNoneBadge">Avançado: SCORM Próprio</span>
                 </span>
               </label>
+            </div>
+
+            <div class="moodle-mode-guide" id="moodle-mode-guide" aria-live="polite">
+              <strong data-i18n="moodleGuideTitle">Configuração recomendada no Moodle para este modo:</strong>
+              <span id="moodle-mode-guide-text"></span>
             </div>
           </fieldset>
 

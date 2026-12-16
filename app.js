@@ -33,6 +33,7 @@
   const quizMinScoreInput = document.getElementById("quiz-min-score");
   const quizQuestionsList = document.getElementById("quiz-questions-list");
   const btnAddQuestion = document.getElementById("btn-add-question");
+  const moodleModeGuideText = document.getElementById("moodle-mode-guide-text");
 
   const textDecoder = new TextDecoder("utf-8");
   const textEncoder = new TextEncoder();
@@ -128,8 +129,22 @@
     });
   }
 
+  function updateMoodleModeGuide() {
+    if (!moodleModeGuideText) return;
+    const bundle = I18n.getBundle(currentLang);
+    const mode = getSelectedMode();
+    const map = {
+      button: bundle.moodleGuideButton,
+      quiz: bundle.moodleGuideQuiz,
+      "on-open": bundle.moodleGuideOnOpen,
+      none: bundle.moodleGuideNone,
+    };
+    moodleModeGuideText.textContent = map[mode] || bundle.moodleGuideButton;
+  }
+
   function syncQuizBuilderVisibility() {
     quizBuilderPanel.hidden = getSelectedMode() !== "quiz";
+    updateMoodleModeGuide();
   }
 
   function collectValidQuizConfig() {
