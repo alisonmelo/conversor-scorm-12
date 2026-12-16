@@ -13,6 +13,7 @@
   const btnLoadSample = document.getElementById("btn-load-sample");
   const btnClearFiles = document.getElementById("btn-clear-files");
   const fileListEl = document.getElementById("file-list");
+  const fileListWrapper = document.getElementById("file-list-wrapper");
   const filesCountLabel = document.getElementById("files-count-label");
   const langSwitcher = document.getElementById("lang-switcher");
   const langButtons = Array.from(document.querySelectorAll(".lang-btn"));
@@ -184,14 +185,10 @@
     const count = loadedFiles.size;
     filesCountLabel.textContent = t("filesCountTemplate", { count });
     btnClearFiles.disabled = count === 0;
+    fileListWrapper.hidden = count === 0;
 
     fileListEl.textContent = "";
-    if (count === 0) {
-      const li = document.createElement("li");
-      li.className = "empty-state";
-      li.textContent = bundle.emptyFiles;
-      fileListEl.appendChild(li);
-    } else {
+    if (count > 0) {
       const sortedPaths = Array.from(loadedFiles.keys()).sort((a, b) => a.localeCompare(b));
       for (const path of sortedPaths) {
         const item = loadedFiles.get(path);

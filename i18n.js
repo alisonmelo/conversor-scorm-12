@@ -21,9 +21,11 @@
       heroSubtitle:
         "Transforme apresentações HTML, páginas interativas, exercícios ou pastas inteiras com CSS, JS e imagens em um pacote SCORM 1.2 (.zip) pronto para publicar no Moodle.",
       privacyTitle: "100% no seu navegador:",
+      privacyShort: "100% no navegador • grátis e sem enviar arquivos para servidor",
       privacyBody:
         "nenhum arquivo é enviado para servidores externos. Tudo roda localmente na sua máquina, grátis, sem cadastro e com código aberto.",
-      uploadHeading: "1. Escolha os arquivos do seu conteúdo",
+      uploadHeading: "1. Envie seu HTML ou pasta",
+      advancedSummary: "Opções avançadas e prévia do imsmanifest.xml",
       dropTitle: "Arraste seus arquivos ou pasta inteira aqui",
       dropHelp:
         "Aceita um único arquivo .html ou uma pasta completa com index.html, CSS, JS e imagens.",
@@ -53,13 +55,16 @@
       courseIdHelp:
         "Usado no imsmanifest.xml e no nome do arquivo .zip baixado.",
       modeLegend: "Como o pacote deve registrar conclusão no Moodle?",
-      modeButtonTitle: "Botão discreto no canto da tela (Recomendado)",
+      modeButtonTitle: "Botão de conclusão",
+      modeButtonShort: "Mostra botão no canto para concluir (100%)",
       modeButtonDesc:
         "Injeta scorm_api.js e um botão \"Registrar conclusao no Moodle\" que marca completed e nota 100 ao clicar.",
-      modeOnOpenTitle: "Ao abrir o conteúdo",
+      modeOnOpenTitle: "Ao abrir a página",
+      modeOnOpenShort: "Marca concluído assim que o aluno abre",
       modeOnOpenDesc:
         "Marca automaticamente como completed (nota 100) assim que o aluno abre a página.",
-      modeNoneTitle: "Não alterar meu HTML",
+      modeNoneTitle: "Não alterar HTML",
+      modeNoneShort: "Mantém seu código SCORM próprio intacto",
       modeNoneDesc:
         "Para conteúdos que já possuem integração própria com SCORM 1.2 — gera apenas o imsmanifest.xml e empacota os arquivos.",
       btnGenerate: "Gerar e baixar SCORM 1.2 (.zip)",
@@ -135,9 +140,11 @@
       heroSubtitle:
         "Convert standalone HTML presentations, interactive pages, exercises, or entire web folders with CSS, JS, and images into a Moodle-ready SCORM 1.2 (.zip) package.",
       privacyTitle: "100% client-side in your browser:",
+      privacyShort: "100% in your browser • free, no sign-up, zero server uploads",
       privacyBody:
         "no files are uploaded to external servers. Everything runs locally on your device, free of charge, no sign-up, open source.",
-      uploadHeading: "1. Choose your content files",
+      uploadHeading: "1. Add your HTML or folder",
+      advancedSummary: "Advanced options & imsmanifest.xml preview",
       dropTitle: "Drag and drop your files or entire folder here",
       dropHelp:
         "Supports a single .html file or a full folder containing index.html, CSS, JS, and images.",
@@ -167,13 +174,16 @@
       courseIdHelp:
         "Used inside imsmanifest.xml and as the downloaded .zip filename.",
       modeLegend: "How should the package track completion in Moodle?",
-      modeButtonTitle: "Subtle corner completion button (Recommended)",
+      modeButtonTitle: "Completion button",
+      modeButtonShort: "Subtle corner button marks completed (100%)",
       modeButtonDesc:
         "Injects scorm_api.js and a \"Mark as completed in Moodle\" button that sets status to completed and score to 100 on click.",
-      modeOnOpenTitle: "On content launch",
+      modeOnOpenTitle: "On launch",
+      modeOnOpenShort: "Marks completed automatically on open",
       modeOnOpenDesc:
         "Automatically marks completed (score 100) as soon as the learner opens the page.",
-      modeNoneTitle: "Do not modify my HTML",
+      modeNoneTitle: "Keep HTML as-is",
+      modeNoneShort: "Only builds manifest and packages files",
       modeNoneDesc:
         "For content that already implements SCORM 1.2 tracking — generates imsmanifest.xml and packages files as-is.",
       btnGenerate: "Generate and download SCORM 1.2 (.zip)",
@@ -249,9 +259,11 @@
       heroSubtitle:
         "Convierte presentaciones HTML, páginas interactivas, ejercicios o carpetas completas con CSS, JS e imágenes en un paquete SCORM 1.2 (.zip) listo para subir a Moodle.",
       privacyTitle: "100% en tu navegador:",
+      privacyShort: "100% en tu navegador • gratis y sin subir archivos a servidores",
       privacyBody:
         "ningún archivo se envía a servidores externos. Todo se ejecuta localmente en tu equipo, gratis, sin registro y de código abierto.",
-      uploadHeading: "1. Elige los archivos de tu contenido",
+      uploadHeading: "1. Sube tu HTML o carpeta",
+      advancedSummary: "Opciones avanzadas y vista previa de imsmanifest.xml",
       dropTitle: "Arrastra tus archivos o carpeta completa aquí",
       dropHelp:
         "Acepta un archivo .html individual o una carpeta completa con index.html, CSS, JS e imágenes.",
@@ -281,13 +293,16 @@
       courseIdHelp:
         "Se usa dentro de imsmanifest.xml y como nombre del archivo .zip descargado.",
       modeLegend: "¿Cómo debe registrar el paquete la finalización en Moodle?",
-      modeButtonTitle: "Botón discreto en la esquina (Recomendado)",
+      modeButtonTitle: "Botón de finalización",
+      modeButtonShort: "Botón en la esquina marca completado (100%)",
       modeButtonDesc:
         "Inyecta scorm_api.js y un botón \"Registrar finalizacion en Moodle\" que marca completed y nota 100 al hacer clic.",
-      modeOnOpenTitle: "Al abrir el contenido",
+      modeOnOpenTitle: "Al abrir",
+      modeOnOpenShort: "Marca completado al abrir la página",
       modeOnOpenDesc:
         "Marca automáticamente como completed (nota 100) en cuanto el estudiante abre la página.",
-      modeNoneTitle: "No modificar mi HTML",
+      modeNoneTitle: "No modificar HTML",
+      modeNoneShort: "Mantiene tu código SCORM propio sin cambios",
       modeNoneDesc:
         "Para contenidos que ya tienen integración propia con SCORM 1.2 — genera solo imsmanifest.xml y empaqueta los archivos.",
       btnGenerate: "Generar y descargar SCORM 1.2 (.zip)",
