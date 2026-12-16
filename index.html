@@ -3,26 +3,40 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Conversor HTML para SCORM 1.2 (Moodle) — FAP</title>
+  <title>Conversor HTML para SCORM 1.2 (Moodle) — APONTI / FAP</title>
+  <meta name="description" content="Converta apresentações HTML, exercícios ou pastas web inteiras em pacotes SCORM 1.2 (.zip) prontos para Moodle. 100% no navegador, gratuito e multilíngue (PT-BR, EN, ES).">
+  <meta property="og:title" content="Conversor HTML para SCORM 1.2 (Moodle) — APONTI / FAP">
+  <meta property="og:description" content="Transforme arquivos HTML e pastas web em pacotes SCORM 1.2 prontos para Moodle direto no navegador. Código aberto em PT-BR, EN e ES.">
+  <meta property="og:type" content="website">
   <style>
     :root {
-      --bg-canvas: #f3f5f8;
+      --aponti-indigo: #3b2d7b;
+      --aponti-indigo-dark: #2f2366;
+      --aponti-indigo-mid: #5243a0;
+      --aponti-lavender: #8a81b8;
+      --aponti-lavender-soft: #edeaf7;
+      --aponti-gold: #f4c414;
+      --aponti-gold-dark: #d9ac0b;
+
+      --bg-canvas: #f6f5fb;
       --bg-card: #ffffff;
-      --bg-subtle: #f8fafc;
-      --bg-code: #eef2f7;
-      --ink-primary: #111827;
-      --ink-secondary: #374151;
-      --ink-muted: #6b7280;
-      --accent-navy: #1e3a8a;
-      --accent-cobalt: #1d4ed8;
+      --bg-subtle: #faf9fd;
+      --bg-code: #f1eff9;
+
+      --ink-primary: #18142b;
+      --ink-secondary: #4b4663;
+      --ink-muted: #6e6985;
+
       --status-pass: #15803d;
       --status-pass-bg: #ecfdf5;
       --status-error: #b91c1c;
       --status-error-bg: #fef2f2;
-      --border-hairline: #d1d5db;
-      --border-strong: #6b7280;
-      --radius-md: 10px;
-      --radius-sm: 6px;
+
+      --border-hairline: #dcd8eb;
+      --border-strong: #8a81b8;
+      --shadow-card: 0 8px 24px rgba(59, 45, 123, 0.06);
+      --radius-md: 12px;
+      --radius-sm: 8px;
       --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
       --font-mono: "Cascadia Code", "Fira Code", Consolas, "Courier New", monospace;
     }
@@ -52,12 +66,32 @@
     }
 
     :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-      outline: 3px solid var(--accent-cobalt);
+      outline: 3px solid var(--aponti-indigo);
       outline-offset: 2px;
     }
 
+    /* APONTI signature top & bottom geometric ribbons */
+    .aponti-ribbon {
+      display: grid;
+      grid-template-columns: 1fr 48px 48px;
+      height: 12px;
+      width: 100%;
+    }
+
+    .aponti-ribbon .seg-indigo {
+      background-color: var(--aponti-indigo);
+    }
+
+    .aponti-ribbon .seg-gold {
+      background-color: var(--aponti-gold);
+    }
+
+    .aponti-ribbon .seg-lavender {
+      background-color: var(--aponti-lavender);
+    }
+
     .page-wrap {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
       padding: 1.5rem 1.25rem 2.5rem;
       display: grid;
@@ -65,49 +99,145 @@
     }
 
     .site-header {
+      position: relative;
+      overflow: hidden;
       background-color: var(--bg-card);
       border: 1px solid var(--border-hairline);
       border-radius: var(--radius-md);
-      padding: 1.5rem 1.75rem;
+      box-shadow: var(--shadow-card);
+      padding: 1.5rem 1.75rem 1.65rem;
+    }
+
+    .header-corner-motif {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 140px;
+      height: 140px;
+      pointer-events: none;
+      opacity: 0.9;
+    }
+
+    .header-top-row {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.85rem;
+    }
+
+    .brand-cluster {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      background-color: var(--aponti-indigo);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background-color: var(--aponti-gold);
+      display: inline-block;
     }
 
     .kicker {
-      display: inline-block;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--accent-navy);
-      margin-bottom: 0.35rem;
+      letter-spacing: 0.07em;
+      color: var(--aponti-indigo-mid);
+    }
+
+    .lang-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-subtle);
+    }
+
+    .lang-btn {
+      min-height: 38px;
+      min-width: 54px;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .lang-btn:hover {
+      background-color: var(--aponti-lavender-soft);
+      color: var(--aponti-indigo);
+    }
+
+    .lang-btn[aria-pressed="true"] {
+      background-color: var(--aponti-indigo);
+      color: #ffffff;
+    }
+
+    .hero-body {
+      position: relative;
+      z-index: 1;
     }
 
     h1 {
       margin: 0;
-      font-size: clamp(1.55rem, 2.8vw, 2.15rem);
-      line-height: 1.18;
+      font-size: clamp(1.6rem, 2.9vw, 2.25rem);
+      line-height: 1.16;
       letter-spacing: -0.02em;
+      color: var(--aponti-indigo);
     }
 
     .subtitle {
-      margin: 0.55rem 0 0;
+      margin: 0.6rem 0 0;
       color: var(--ink-secondary);
       max-width: 72ch;
       font-size: 1rem;
     }
 
     .privacy-note {
-      margin-top: 0.9rem;
-      padding: 0.7rem 0.95rem;
-      border-left: 4px solid var(--accent-navy);
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      border-left: 4px solid var(--aponti-gold);
       background-color: var(--bg-subtle);
-      font-size: 0.9rem;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.92rem;
       color: var(--ink-secondary);
+    }
+
+    .privacy-note strong {
+      color: var(--ink-primary);
     }
 
     .main-grid {
       display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
-      gap: 1.25rem;
+      grid-template-columns: 1.22fr 0.78fr;
+      gap: 1.35rem;
       align-items: start;
     }
 
@@ -115,27 +245,31 @@
       background-color: var(--bg-card);
       border: 1px solid var(--border-hairline);
       border-radius: var(--radius-md);
-      padding: 1.35rem 1.5rem;
+      box-shadow: var(--shadow-card);
+      padding: 1.4rem 1.55rem;
     }
 
     .card h2 {
-      margin: 0 0 0.85rem;
-      font-size: 1.15rem;
-      color: var(--ink-primary);
+      margin: 0 0 0.9rem;
+      font-size: 1.14rem;
+      color: var(--aponti-indigo);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
     }
 
     .drop-zone {
-      border: 2px dashed var(--border-strong);
+      border: 2px dashed var(--aponti-lavender);
       border-radius: var(--radius-md);
       background-color: var(--bg-subtle);
-      padding: 1.5rem 1.25rem;
+      padding: 1.55rem 1.25rem;
       text-align: center;
       transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
     .drop-zone.is-dragover {
-      background-color: #eff6ff;
-      border-color: var(--accent-cobalt);
+      background-color: var(--aponti-lavender-soft);
+      border-color: var(--aponti-indigo);
     }
 
     .drop-title {
@@ -146,7 +280,7 @@
     }
 
     .drop-help {
-      margin: 0.35rem 0 1rem;
+      margin: 0.35rem 0 1.05rem;
       font-size: 0.88rem;
       color: var(--ink-muted);
     }
@@ -163,7 +297,7 @@
       align-items: center;
       justify-content: center;
       min-height: 48px;
-      padding: 0.6rem 1rem;
+      padding: 0.6rem 1.05rem;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-hairline);
       background-color: var(--bg-card);
@@ -172,33 +306,46 @@
       font-size: 0.92rem;
       font-weight: 600;
       cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
     .btn:hover:not(:disabled) {
-      background-color: var(--bg-subtle);
-      border-color: var(--border-strong);
+      background-color: var(--aponti-lavender-soft);
+      border-color: var(--aponti-indigo-mid);
     }
 
     .btn:disabled {
-      opacity: 0.5;
+      opacity: 0.48;
       cursor: not-allowed;
     }
 
+    .btn-accent-soft {
+      background-color: #fef9e3;
+      border-color: #ecd14a;
+      color: var(--ink-primary);
+    }
+
+    .btn-accent-soft:hover:not(:disabled) {
+      background-color: #fdf0b3;
+      border-color: var(--aponti-gold-dark);
+    }
+
     .btn-primary {
-      background-color: var(--accent-navy);
-      border-color: var(--accent-navy);
+      background-color: var(--aponti-indigo);
+      border-color: var(--aponti-indigo);
       color: #ffffff;
       width: 100%;
+      font-size: 0.98rem;
     }
 
     .btn-primary:hover:not(:disabled) {
-      background-color: var(--accent-cobalt);
-      border-color: var(--accent-cobalt);
+      background-color: var(--aponti-indigo-dark);
+      border-color: var(--aponti-indigo-dark);
     }
 
     .btn-sm {
-      min-height: 36px;
-      padding: 0.3rem 0.65rem;
+      min-height: 38px;
+      padding: 0.3rem 0.7rem;
       font-size: 0.82rem;
     }
 
@@ -236,26 +383,27 @@
       border: 1px solid var(--border-hairline);
       border-radius: var(--radius-sm);
       padding: 0.85rem 1rem 1rem;
-      margin: 0 0 1.15rem;
+      margin: 0 0 1.2rem;
+      background-color: var(--bg-subtle);
     }
 
     legend {
       font-weight: 700;
       font-size: 0.92rem;
-      padding: 0 0.4rem;
-      color: var(--ink-primary);
+      padding: 0 0.45rem;
+      color: var(--aponti-indigo);
     }
 
     .choice-row {
       display: flex;
       align-items: flex-start;
       gap: 0.6rem;
-      margin-top: 0.6rem;
+      margin-top: 0.65rem;
     }
 
     .choice-row input[type="radio"],
     .choice-row input[type="checkbox"] {
-      accent-color: var(--accent-navy);
+      accent-color: var(--aponti-indigo);
       width: 1.15rem;
       height: 1.15rem;
       margin-top: 0.22rem;
@@ -285,6 +433,7 @@
     .file-list-header h3 {
       margin: 0;
       font-size: 0.98rem;
+      color: var(--ink-primary);
     }
 
     .file-list {
@@ -293,7 +442,7 @@
       padding: 0;
       border: 1px solid var(--border-hairline);
       border-radius: var(--radius-sm);
-      max-height: 250px;
+      max-height: 245px;
       overflow-y: auto;
       background-color: var(--bg-subtle);
     }
@@ -336,7 +485,7 @@
 
     .status-box {
       margin-top: 1rem;
-      padding: 0.75rem 0.95rem;
+      padding: 0.8rem 1rem;
       border-radius: var(--radius-sm);
       font-size: 0.92rem;
       font-weight: 600;
@@ -373,7 +522,7 @@
 
     pre.manifest-preview {
       margin: 0;
-      padding: 0.85rem;
+      padding: 0.9rem;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-hairline);
       background-color: var(--bg-code);
@@ -397,59 +546,109 @@
       margin-bottom: 0.45rem;
     }
 
+    .card-highlight {
+      border-top: 4px solid var(--aponti-indigo);
+    }
+
+    .card-highlight-gold {
+      border-top: 4px solid var(--aponti-gold);
+    }
+
     .site-footer {
       text-align: center;
-      font-size: 0.86rem;
-      color: var(--ink-muted);
-      padding-top: 0.25rem;
+      font-size: 0.87rem;
+      color: var(--ink-secondary);
+      padding-top: 0.35rem;
     }
 
     .site-footer a {
-      color: var(--accent-navy);
-      font-weight: 600;
+      color: var(--aponti-indigo);
+      font-weight: 700;
     }
 
     code {
       font-family: var(--font-mono);
       font-size: 0.88em;
       background-color: var(--bg-code);
+      color: var(--aponti-indigo);
       padding: 0.1rem 0.35rem;
       border-radius: 4px;
     }
 
-    @media (max-width: 900px) {
+    @media (max-width: 920px) {
       .main-grid {
         grid-template-columns: 1fr;
+      }
+      .header-corner-motif {
+        width: 96px;
+        height: 96px;
+        opacity: 0.45;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .drop-zone, .btn, .lang-btn {
+        transition: none;
       }
     }
   </style>
 </head>
 <body>
+  <div class="aponti-ribbon" aria-hidden="true">
+    <div class="seg-indigo"></div>
+    <div class="seg-gold"></div>
+    <div class="seg-lavender"></div>
+  </div>
+
   <div class="page-wrap">
     <header class="site-header">
-      <span class="kicker">Ferramenta Aberta • FAP &amp; Comunidade</span>
-      <h1>Conversor HTML para SCORM 1.2 (Moodle)</h1>
-      <p class="subtitle">
-        Transforme apresentações HTML, páginas interativas, exercícios ou pastas inteiras com CSS, JS e imagens em um pacote <strong>SCORM 1.2 (.zip)</strong> pronto para subir no Moodle.
-      </p>
-      <div class="privacy-note">
-        <strong>100% no seu navegador:</strong> nenhum arquivo é enviado para servidores externos. Tudo roda localmente na sua máquina, grátis e sem cadastro.
+      <svg class="header-corner-motif" viewBox="0 0 140 140" aria-hidden="true">
+        <path d="M140,0 L140,120 A120,120 0 0,1 20,0 Z" fill="#edeaf7"></path>
+        <path d="M140,0 L140,78 A78,78 0 0,1 62,0 Z" fill="#8a81b8" opacity="0.35"></path>
+        <rect x="114" y="0" width="26" height="26" fill="#f4c414"></rect>
+      </svg>
+
+      <div class="header-top-row">
+        <div class="brand-cluster">
+          <span class="brand-mark">
+            <span class="brand-dot" aria-hidden="true"></span>
+            <span data-i18n="brandBadge">APONTI • FAP</span>
+          </span>
+          <span class="kicker" data-i18n="heroKicker">Ecossistema de Tecnologia e Inovação • Ferramenta Aberta</span>
+        </div>
+
+        <nav class="lang-switcher" id="lang-switcher" aria-label="Selecionar idioma">
+          <button type="button" class="lang-btn" data-lang="pt-BR" aria-pressed="true">PT-BR</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+          <button type="button" class="lang-btn" data-lang="es" aria-pressed="false">ES</button>
+        </nav>
+      </div>
+
+      <div class="hero-body">
+        <h1 data-i18n="heroTitle">Conversor HTML para SCORM 1.2 (Moodle)</h1>
+        <p class="subtitle" data-i18n="heroSubtitle">
+          Transforme apresentações HTML, páginas interativas, exercícios ou pastas inteiras com CSS, JS e imagens em um pacote SCORM 1.2 (.zip) pronto para publicar no Moodle.
+        </p>
+        <div class="privacy-note">
+          <strong data-i18n="privacyTitle">100% no seu navegador:</strong>
+          <span data-i18n="privacyBody">nenhum arquivo é enviado para servidores externos. Tudo roda localmente na sua máquina, grátis, sem cadastro e com código aberto.</span>
+        </div>
       </div>
     </header>
 
     <main class="main-grid">
-      <section class="card" aria-labelledby="upload-heading">
-        <h2 id="upload-heading">1. Escolha os arquivos do seu conteúdo</h2>
+      <section class="card card-highlight" aria-labelledby="upload-heading">
+        <h2 id="upload-heading" data-i18n="uploadHeading">1. Escolha os arquivos do seu conteúdo</h2>
 
         <div class="drop-zone" id="drop-zone" tabindex="0" aria-describedby="drop-help-text">
-          <p class="drop-title">Arraste seus arquivos ou pasta inteira aqui</p>
-          <p class="drop-help" id="drop-help-text">
-            Aceita um único arquivo <code>.html</code> ou uma pasta completa com <code>index.html</code>, CSS, JS e imagens.
+          <p class="drop-title" data-i18n="dropTitle">Arraste seus arquivos ou pasta inteira aqui</p>
+          <p class="drop-help" id="drop-help-text" data-i18n="dropHelp">
+            Aceita um único arquivo .html ou uma pasta completa com index.html, CSS, JS e imagens.
           </p>
           <div class="btn-row">
-            <button type="button" class="btn" id="btn-pick-files">Selecionar arquivos</button>
-            <button type="button" class="btn" id="btn-pick-folder">Selecionar pasta</button>
-            <button type="button" class="btn" id="btn-load-sample">Carregar exemplo pronto</button>
+            <button type="button" class="btn" id="btn-pick-files" data-i18n="btnPickFiles">Selecionar arquivos</button>
+            <button type="button" class="btn" id="btn-pick-folder" data-i18n="btnPickFolder">Selecionar pasta</button>
+            <button type="button" class="btn btn-accent-soft" id="btn-load-sample" data-i18n="btnLoadSample">Carregar exemplo pronto</button>
           </div>
           <input type="file" id="input-files" class="visually-hidden" multiple>
           <input type="file" id="input-folder" class="visually-hidden" webkitdirectory directory multiple>
@@ -457,69 +656,69 @@
 
         <div class="file-list-header">
           <h3 id="files-count-label">Arquivos carregados (0)</h3>
-          <button type="button" class="btn btn-sm" id="btn-clear-files" disabled>Limpar tudo</button>
+          <button type="button" class="btn btn-sm" id="btn-clear-files" data-i18n="btnClearFiles" disabled>Limpar tudo</button>
         </div>
         <ul class="file-list" id="file-list" aria-labelledby="files-count-label">
           <li class="empty-state">Nenhum arquivo adicionado ainda.</li>
         </ul>
 
-        <form id="converter-form" style="margin-top: 1.35rem;" novalidate>
-          <h2>2. Configure o pacote SCORM 1.2</h2>
+        <form id="converter-form" style="margin-top: 1.4rem;" novalidate>
+          <h2 data-i18n="configHeading">2. Configure o pacote SCORM 1.2</h2>
 
           <div class="form-group">
-            <label for="entry-html">Arquivo HTML principal (ponto de entrada)</label>
+            <label for="entry-html" data-i18n="entryLabel">Arquivo HTML principal (ponto de entrada)</label>
             <select id="entry-html" name="entry_html" required aria-describedby="entry-help">
               <option value="">Adicione um arquivo .html acima primeiro</option>
             </select>
-            <span id="entry-help" class="hint">É o arquivo que o Moodle abre primeiro quando o aluno inicia a atividade.</span>
+            <span id="entry-help" class="hint" data-i18n="entryHelp">É o arquivo que o Moodle abre primeiro quando o aluno inicia a atividade.</span>
           </div>
 
           <div class="choice-row" style="margin-bottom: 1.15rem;">
             <input type="checkbox" id="rename-to-index" name="rename_to_index" checked>
             <label for="rename-to-index">
-              <strong>Renomear o HTML principal para <code>index.html</code> no pacote</strong>
-              Recomendado quando você envia apenas um arquivo (ex.: <code>apresentacao.html</code> ou <code>index.html.html</code>).
+              <strong data-i18n="renameTitle">Renomear o HTML principal para index.html no pacote</strong>
+              <span data-i18n="renameDesc">Recomendado quando você envia apenas um arquivo (ex.: apresentacao.html ou index.html.html).</span>
             </label>
           </div>
 
           <div class="form-group">
-            <label for="course-title">Título do módulo no Moodle</label>
+            <label for="course-title" data-i18n="courseTitleLabel">Título do módulo no Moodle</label>
             <input type="text" id="course-title" name="course_title" required maxlength="140" placeholder="Ex.: Workshop QA na Era da IA" aria-describedby="title-help">
-            <span id="title-help" class="hint">Preenchido automaticamente a partir da tag &lt;title&gt; do seu HTML, mas você pode editar.</span>
+            <span id="title-help" class="hint" data-i18n="courseTitleHelp">Preenchido automaticamente a partir da tag &lt;title&gt; do seu HTML, mas você pode editar.</span>
           </div>
 
           <div class="form-group">
-            <label for="course-id">Identificador técnico (slug sem espaços)</label>
+            <label for="course-id" data-i18n="courseIdLabel">Identificador técnico (slug sem espaços)</label>
             <input type="text" id="course-id" name="course_id" required maxlength="64" pattern="[a-z0-9._-]+" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="curso-scorm-12" aria-describedby="id-help">
-            <span id="id-help" class="hint">Usado no <code>imsmanifest.xml</code> e no nome do arquivo <code>.zip</code> baixado.</span>
+            <span id="id-help" class="hint" data-i18n="courseIdHelp">Usado no imsmanifest.xml e no nome do arquivo .zip baixado.</span>
           </div>
 
           <fieldset>
-            <legend>Como o pacote deve registrar conclusão no Moodle?</legend>
+            <legend data-i18n="modeLegend">Como o pacote deve registrar conclusão no Moodle?</legend>
             <div class="choice-row">
               <input type="radio" id="mode-button" name="scorm_mode" value="button" checked>
               <label for="mode-button">
-                <strong>Botão discreto no canto da tela (Recomendado)</strong>
-                Injeta <code>scorm_api.js</code> e um botão "Registrar conclusao no Moodle" que marca <code>completed</code> e nota <code>100</code> ao clicar.
+                <strong data-i18n="modeButtonTitle">Botão discreto no canto da tela (Recomendado)</strong>
+                <span data-i18n="modeButtonDesc">Injeta scorm_api.js e um botão "Registrar conclusao no Moodle" que marca completed e nota 100 ao clicar.</span>
               </label>
             </div>
             <div class="choice-row">
               <input type="radio" id="mode-on-open" name="scorm_mode" value="on-open">
               <label for="mode-on-open">
-                <strong>Ao abrir o conteúdo</strong>
-                Marca automaticamente como <code>completed</code> (nota <code>100</code>) assim que o aluno abre a página.
+                <strong data-i18n="modeOnOpenTitle">Ao abrir o conteúdo</strong>
+                <span data-i18n="modeOnOpenDesc">Marca automaticamente como completed (nota 100) assim que o aluno abre a página.</span>
               </label>
             </div>
             <div class="choice-row">
               <input type="radio" id="mode-none" name="scorm_mode" value="none">
               <label for="mode-none">
-                <strong>Não alterar meu HTML</strong>
-                Para conteúdos que já possuem integração própria com SCORM 1.2 — gera apenas o <code>imsmanifest.xml</code> e empacota os arquivos.
+                <strong data-i18n="modeNoneTitle">Não alterar meu HTML</strong>
+                <span data-i18n="modeNoneDesc">Para conteúdos que já possuem integração própria com SCORM 1.2 — gera apenas o imsmanifest.xml e empacota os arquivos.</span>
               </label>
             </div>
           </fieldset>
 
-          <button type="submit" class="btn btn-primary" id="btn-generate" disabled>
+          <button type="submit" class="btn btn-primary" id="btn-generate" data-i18n="btnGenerate" disabled>
             Gerar e baixar SCORM 1.2 (.zip)
           </button>
 
@@ -528,42 +727,50 @@
       </section>
 
       <aside style="display: grid; gap: 1.25rem;">
-        <section class="card" aria-labelledby="manifest-heading">
+        <section class="card card-highlight-gold" aria-labelledby="manifest-heading">
           <div class="manifest-head">
-            <h2 id="manifest-heading">Prévia do imsmanifest.xml</h2>
-            <button type="button" class="btn btn-sm" id="btn-copy-xml">Copiar XML</button>
+            <h2 id="manifest-heading" data-i18n="manifestHeading">Prévia do imsmanifest.xml</h2>
+            <button type="button" class="btn btn-sm" id="btn-copy-xml" data-i18n="btnCopyXml">Copiar XML</button>
           </div>
-          <p class="hint" style="margin: 0 0 0.75rem;">
-            Gerado automaticamente no padrão <strong>ADL SCORM 1.2</strong> na raiz do arquivo <code>.zip</code>.
+          <p class="hint" style="margin: 0 0 0.75rem;" data-i18n="manifestHelp">
+            Gerado automaticamente no padrão ADL SCORM 1.2 na raiz do arquivo .zip.
           </p>
           <pre class="manifest-preview" id="manifest-preview"></pre>
         </section>
 
         <section class="card" aria-labelledby="moodle-heading">
-          <h2 id="moodle-heading">Como subir no Moodle</h2>
+          <h2 id="moodle-heading" data-i18n="moodleHeading">Como subir no Moodle</h2>
           <ol class="moodle-steps">
-            <li>No seu curso do Moodle, ative o <strong>Modo de edição</strong> e clique em <strong>Adicionar uma atividade ou recurso</strong>.</li>
-            <li>Escolha a opção <strong>Pacote SCORM</strong>.</li>
-            <li>Preencha o nome e arraste o arquivo <code>.zip</code> gerado aqui para a área de upload.</li>
-            <li>Em <strong>Conclusão de atividade</strong>, marque <em>Exigir status: Concluída</em> e clique em <strong>Salvar e mostrar</strong>.</li>
+            <li data-i18n="moodleStep1">No seu curso do Moodle, ative o Modo de edição e clique em Adicionar uma atividade ou recurso.</li>
+            <li data-i18n="moodleStep2">Escolha a opção Pacote SCORM.</li>
+            <li data-i18n="moodleStep3">Preencha o nome e arraste o arquivo .zip gerado aqui para a área de upload.</li>
+            <li data-i18n="moodleStep4">Em Conclusão de atividade, marque Exigir status: Concluída e clique em Salvar e mostrar.</li>
           </ol>
         </section>
 
         <section class="card" aria-labelledby="cli-heading">
-          <h2 id="cli-heading">Versão de linha de comando (Python)</h2>
-          <p class="hint" style="margin: 0 0 0.65rem;">
-            Quer automatizar em lote sem abrir navegador? Use o script <code>conversor_scorm12.py</code> incluído no repositório (zero dependências externas):
+          <h2 id="cli-heading" data-i18n="cliHeading">Versão de linha de comando (Python)</h2>
+          <p class="hint" style="margin: 0 0 0.65rem;" data-i18n="cliDesc">
+            Quer automatizar em lote sem abrir navegador? Use o script conversor_scorm12.py incluído no repositório (zero dependências externas):
           </p>
-          <pre class="manifest-preview" style="max-height: 120px;">python conversor_scorm12.py minha_pasta --titulo "Meu Modulo" --modo button</pre>
+          <pre class="manifest-preview" id="cli-cmd-preview" style="max-height: 120px;">python conversor_scorm12.py minha_pasta --titulo "Meu Modulo" --modo button</pre>
         </section>
       </aside>
     </main>
 
     <footer class="site-footer">
-      Projeto aberto sob licença MIT • Código-fonte e CLI Python em <a href="https://github.com/alisonmelo/conversor-scorm-12" target="_blank" rel="noopener noreferrer">github.com/alisonmelo/conversor-scorm-12</a>
+      <span data-i18n="footerPrefix">Inspirado na identidade visual APONTI Academy • Licença MIT • Código aberto em</span>
+      <a href="https://github.com/alisonmelo/conversor-scorm-12" target="_blank" rel="noopener noreferrer">github.com/alisonmelo/conversor-scorm-12</a>
     </footer>
   </div>
 
+  <div class="aponti-ribbon" aria-hidden="true">
+    <div class="seg-indigo"></div>
+    <div class="seg-gold"></div>
+    <div class="seg-lavender"></div>
+  </div>
+
+  <script src="i18n.js"></script>
   <script src="zip_builder.js"></script>
   <script src="scorm_runtime_template.js"></script>
   <script src="app.js"></script>

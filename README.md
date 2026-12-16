@@ -1,54 +1,61 @@
-# Conversor HTML para SCORM 1.2 (Moodle)
+**English** | [Português (Brasil)](README.pt-BR.md) | [Español](README.es.md)
 
-Ferramenta aberta e gratuita para transformar arquivos `.html` ou pastas inteiras com HTML, CSS, JavaScript e imagens em pacotes **SCORM 1.2 (`.zip`)** prontos para subir no **Moodle**.
+# HTML to SCORM 1.2 Converter (Moodle)
 
-* **Usar online agora (GitHub Pages):** [https://alisonmelo.github.io/conversor-scorm-12/](https://alisonmelo.github.io/conversor-scorm-12/)
-* **100% privado no navegador:** nenhum arquivo é enviado para servidores externos. Tudo roda localmente no seu navegador sem cadastro e sem custos.
+A free, open-source, zero-dependency tool to package standalone HTML files, interactive slides, quizzes, or entire static web folders (HTML, CSS, JS, images) into **ADL SCORM 1.2 (`.zip`)** packages ready for **Moodle** and other SCORM 1.2 LMS platforms.
 
----
+* **Live Web App (English):** [https://alisonmelo.github.io/conversor-scorm-12/?lang=en](https://alisonmelo.github.io/conversor-scorm-12/?lang=en)
+* **Live Web App (Português):** [https://alisonmelo.github.io/conversor-scorm-12/?lang=pt](https://alisonmelo.github.io/conversor-scorm-12/?lang=pt)
+* **Live Web App (Español):** [https://alisonmelo.github.io/conversor-scorm-12/?lang=es](https://alisonmelo.github.io/conversor-scorm-12/?lang=es)
 
-## O que esta ferramenta faz
-
-1. **Aceita arquivo único ou pasta completa:** arraste um único `.html` (ex.: slides, página de exercício, relatório) ou uma pasta com `index.html`, `css/`, `js/` e `assets/`.
-2. **Gera o `imsmanifest.xml` oficial (ADL SCORM 1.2):** sempre na raiz do `.zip`, listando todos os arquivos incluídos no pacote.
-3. **Injeta integração automática com Moodle (`scorm_api.js`):**
-   * **Botão discreto no canto da tela (Recomendado):** mantém o conteúdo limpo e exibe um botão *"Registrar conclusao no Moodle"* que envia `completed` e nota `100`.
-   * **Ao abrir:** registra conclusão (`completed`, nota `100`) automaticamente assim que o aluno abre a atividade.
-   * **Não alterar HTML:** apenas empacota e gera o `imsmanifest.xml` caso seu HTML já implemente SCORM 1.2 por conta própria.
+> **100% private client-side execution:** No files are ever uploaded to external servers. All ZIP packaging and `imsmanifest.xml` generation happen locally inside your browser.
 
 ---
 
-## Como subir no Moodle
+## Features
 
-1. No curso do Moodle, ative o **Modo de edição** e clique em **Adicionar uma atividade ou recurso**.
-2. Selecione **Pacote SCORM**.
-3. Arraste o arquivo `.zip` baixado para a área de upload.
-4. Em **Conclusão de atividade**, selecione **Exigir status: Concluída** e clique em **Salvar e mostrar**.
+1. **Single file or full folder support:** Drag and drop a standalone `.html` file or an entire project folder with `index.html`, stylesheets, scripts, and media assets.
+2. **Compliant SCORM 1.2 `imsmanifest.xml`:** Automatically placed at the root of the `.zip` archive with every included asset declared.
+3. **Three completion tracking modes (`scorm_api.js`):**
+   * **Completion button (Recommended):** Injects a clean floating button (*"Mark as completed in Moodle"*) that records `cmi.core.lesson_status = "completed"` and `cmi.core.score.raw = 100`.
+   * **On content launch:** Marks `completed` with score `100` automatically when the learner opens the activity.
+   * **Do not modify HTML:** Packages files and generates `imsmanifest.xml` only, ideal if your content already includes custom SCORM 1.2 calls.
+4. **Multilingual Web UI (`EN` / `PT-BR` / `ES`):** Inspired by the **APONTI Academy** visual identity, with full keyboard accessibility and zero external CDN dependencies.
+5. **Zero-dependency Python 3 CLI:** Built-in script (`conversor_scorm12.py`) for batch automation in CI or local workflows.
 
 ---
 
-## Versão de Linha de Comando (Python CLI — Zero Dependências)
+## How to Upload to Moodle
 
-Para automatizar a geração de pacotes no terminal (usando apenas a biblioteca padrão do Python 3):
+1. Open your Moodle course, turn on **Edit mode**, and click **Add an activity or resource**.
+2. Select **SCORM package**.
+3. Give the activity a name and drag the generated `.zip` file into the upload box.
+4. Under **Activity completion**, require status **Completed**, then click **Save and display**.
+
+---
+
+## Python CLI Usage (Zero Dependencies)
+
+Run directly with Python 3 standard library only:
 
 ```bash
-# Converter um único arquivo HTML
-python conversor_scorm12.py apresentacao.html --titulo "Aula 01 - QA" --saida aula01-scorm12.zip
+# Convert a single HTML file
+python conversor_scorm12.py presentation.html --titulo "Lesson 01 - QA" --saida lesson01-scorm12.zip
 
-# Converter uma pasta completa com imagens, CSS e JS
-python conversor_scorm12.py ./minha_pasta --titulo "Workshop IA" --modo button --saida workshop-scorm12.zip
+# Convert an entire web folder (HTML + CSS + JS + images)
+python conversor_scorm12.py ./my_project --titulo "AI Testing Workshop" --modo button --saida workshop-scorm12.zip
 ```
 
-### Opções disponíveis no CLI
-* `--titulo`: Título exibido no Moodle (por padrão lê a tag `<title>` do HTML).
-* `--id`: Identificador técnico do manifesto e nome padrão do `.zip`.
-* `--modo`: `button` (padrão), `on-open` ou `none`.
-* `--entrada`: Caminho do HTML principal caso a pasta tenha mais de um `.html`.
-* `--manter-nome`: Preserva o nome original do HTML em vez de renomear para `index.html`.
-* `--saida`: Caminho do arquivo `.zip` gerado.
+### CLI Options
+* `--titulo`: Activity title displayed in Moodle (defaults to the HTML `<title>` tag).
+* `--id`: Technical identifier slug used in `imsmanifest.xml` and default `.zip` name.
+* `--modo`: `button` (default), `on-open`, or `none`.
+* `--entrada`: Relative path to the entry HTML file when a folder contains multiple HTML files.
+* `--manter-nome`: Keeps the original HTML filename instead of renaming it to `index.html`.
+* `--saida`: Custom output `.zip` path.
 
 ---
 
-## Licença
+## License
 
-Distribuído sob licença **MIT** ([LICENSE](./LICENSE)). Pode usar, compartilhar e adaptar livremente na FAP, em aulas ou em projetos pessoais.
+Released under the **MIT License** ([LICENSE](./LICENSE)). Free for personal, academic, institutional (APONTI / FAP), and commercial use.

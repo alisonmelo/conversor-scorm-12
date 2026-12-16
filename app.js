@@ -3,6 +3,7 @@
 
   const { buildZip, normalizeZipPath } = window.ZipBuilder;
   const { buildManifest, sanitizeIdentifier, SCORM_API_JS, injectScormIntoHtml } = window.ScormTemplate;
+  const I18n = window.I18n;
 
   const dropZone = document.getElementById("drop-zone");
   const inputFiles = document.getElementById("input-files");
@@ -13,6 +14,8 @@
   const btnClearFiles = document.getElementById("btn-clear-files");
   const fileListEl = document.getElementById("file-list");
   const filesCountLabel = document.getElementById("files-count-label");
+  const langSwitcher = document.getElementById("lang-switcher");
+  const langButtons = Array.from(document.querySelectorAll(".lang-btn"));
 
   const form = document.getElementById("converter-form");
   const entrySelect = document.getElementById("entry-html");
@@ -22,6 +25,7 @@
   const btnGenerate = document.getElementById("btn-generate");
   const statusBox = document.getElementById("status-box");
   const manifestPreview = document.getElementById("manifest-preview");
+  const cliCmdPreview = document.getElementById("cli-cmd-preview");
   const btnCopyXml = document.getElementById("btn-copy-xml");
 
   const textDecoder = new TextDecoder("utf-8");
@@ -29,8 +33,17 @@
 
   // Map<normalizedPath, { path: string, data: Uint8Array, size: number }>
   const loadedFiles = new Map();
+  let currentLang = I18n.detectInitialLang();
   let userEditedTitle = false;
   let userEditedId = false;
+  let lastStatusKey = null;
+  let lastStatusVars = null;
+  let lastStatusIsError = false;
+
+  function t(key, vars) {
+    const bundle = I18n.getBundle(currentLang);
+    return I18n.formatTemplate(bundle[key], vars);
+  }
 
   function formatBytes(bytes) {
     if (bytes < 1024) return `${bytes} B`;
@@ -38,14 +51,53 @@
     return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
   }
 
-  function showStatus(message, isError) {
-    statusBox.textContent = message;
+  function showStatusKey(key, isError, vars) {
+    lastStatusKey = key;
+    lastStatusVars = vars || null;
+    lastStatusIsError = Boolean(isError);
+    statusBox.textContent = t(key, vars);
     statusBox.className = `status-box is-visible ${isError ? "is-err" : "is-ok"}`;
   }
 
   function clearStatus() {
+    lastStatusKey = null;
+    lastStatusVars = null;
     statusBox.textContent = "";
     statusBox.className = "status-box";
+  }
+
+  function applyLanguage(lang, persist) {
+    currentLang = I18n.normalizeLang(lang) || "pt-BR";
+    if (persist) {
+      I18n.persistLang(currentLang);
+    }
+
+    const bundle = I18n.getBundle(currentLang);
+    document.documentElement.lang = bundle.htmlLang;
+    document.title = bundle.pageTitle;
+    langSwitcher.setAttribute("aria-label", bundle.langNavLabel);
+
+    langButtons.forEach((btn) => {
+      const isSelected = btn.dataset.lang === currentLang;
+      btn.setAttribute("aria-pressed", String(isSelected));
+    });
+
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const key = el.getAttribute("data-i18n");
+      if (bundle[key] !== undefined) {
+        el.textContent = bundle[key];
+      }
+    });
+
+    titleInput.placeholder = bundle.courseTitlePlaceholder;
+    idInput.placeholder = bundle.courseIdPlaceholder;
+    cliCmdPreview.textContent = bundle.cliCmd;
+
+    if (lastStatusKey) {
+      statusBox.textContent = t(lastStatusKey, lastStatusVars);
+    }
+
+    syncFormFromFiles();
   }
 
   function getSelectedMode() {
@@ -82,6 +134,7 @@
   }
 
   function computeEffectivePlan() {
+    const bundle = I18n.getBundle(currentLang);
     const mode = getSelectedMode();
     const selectedEntry = entrySelect.value;
     const renameEntry = Boolean(renameToIndexCheckbox.checked && selectedEntry && selectedEntry !== "index.html");
@@ -106,7 +159,7 @@
     const fileHrefs = Array.from(fileMap.keys()).sort((a, b) => a.localeCompare(b));
     const manifestXml = buildManifest({
       identifier: idInput.value || titleInput.value || "curso-scorm-12",
-      title: titleInput.value || "Modulo SCORM 1.2",
+      title: titleInput.value || bundle.defaultManifestTitle,
       entryHref: entryTarget,
       fileHrefs: fileHrefs.length ? fileHrefs : ["index.html"],
     });
@@ -127,15 +180,16 @@
   }
 
   function syncFormFromFiles() {
+    const bundle = I18n.getBundle(currentLang);
     const count = loadedFiles.size;
-    filesCountLabel.textContent = `Arquivos carregados (${count})`;
+    filesCountLabel.textContent = t("filesCountTemplate", { count });
     btnClearFiles.disabled = count === 0;
 
     fileListEl.textContent = "";
     if (count === 0) {
       const li = document.createElement("li");
       li.className = "empty-state";
-      li.textContent = "Nenhum arquivo adicionado ainda.";
+      li.textContent = bundle.emptyFiles;
       fileListEl.appendChild(li);
     } else {
       const sortedPaths = Array.from(loadedFiles.keys()).sort((a, b) => a.localeCompare(b));
@@ -155,8 +209,8 @@
         const removeBtn = document.createElement("button");
         removeBtn.type = "button";
         removeBtn.className = "btn btn-sm";
-        removeBtn.textContent = "Remover";
-        removeBtn.setAttribute("aria-label", `Remover ${path}`);
+        removeBtn.textContent = bundle.btnRemoveFile;
+        removeBtn.setAttribute("aria-label", t("ariaRemoveFileTemplate", { path }));
         removeBtn.addEventListener("click", () => {
           loadedFiles.delete(path);
           syncFormFromFiles();
@@ -176,9 +230,7 @@
     if (htmlCandidates.length === 0) {
       const opt = document.createElement("option");
       opt.value = "";
-      opt.textContent = count === 0
-        ? "Adicione um arquivo .html acima primeiro"
-        : "Nenhum arquivo .html encontrado";
+      opt.textContent = count === 0 ? bundle.entryOptionEmpty : bundle.entryOptionNoHtml;
       entrySelect.appendChild(opt);
       btnGenerate.disabled = true;
     } else {
@@ -257,6 +309,12 @@
     return [];
   }
 
+  langButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      applyLanguage(btn.dataset.lang, true);
+    });
+  });
+
   btnPickFiles.addEventListener("click", () => inputFiles.click());
   btnPickFolder.addEventListener("click", () => inputFolder.click());
 
@@ -284,33 +342,11 @@
     userEditedTitle = false;
     userEditedId = false;
 
-    const sampleHtml = `<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8">
-  <title>Aula Exemplo - Qualidade de Software</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 48px auto; padding: 0 20px; color: #111827; line-height: 1.6; }
-    h1 { color: #1e3a8a; }
-    .box { background: #f8fafc; border: 1px solid #d1d5db; border-radius: 8px; padding: 16px; margin-top: 20px; }
-  </style>
-</head>
-<body>
-  <h1>Aula Exemplo: Testes Automatizados com IA</h1>
-  <p>Este HTML simples foi empacotado para SCORM 1.2 diretamente no navegador.</p>
-  <div class="box">
-    <strong>Checklist rapido:</strong>
-    <ul>
-      <li>Abrir no Moodle como Pacote SCORM.</li>
-      <li>Validar o registro de conclusao do aluno.</li>
-    </ul>
-  </div>
-</body>
-</html>`;
-    const bytes = textEncoder.encode(sampleHtml);
+    const bundle = I18n.getBundle(currentLang);
+    const bytes = textEncoder.encode(bundle.sampleHtml);
     loadedFiles.set("index.html", { path: "index.html", data: bytes, size: bytes.length });
     syncFormFromFiles();
-    showStatus("Exemplo carregado. Clique em Gerar e baixar SCORM 1.2 (.zip) para testar.", false);
+    showStatusKey("statusSampleLoaded", false);
   });
 
   btnClearFiles.addEventListener("click", () => {
@@ -390,15 +426,15 @@
   });
 
   btnCopyXml.addEventListener("click", async () => {
+    const bundle = I18n.getBundle(currentLang);
     try {
       await navigator.clipboard.writeText(manifestPreview.textContent);
-      const prev = btnCopyXml.textContent;
-      btnCopyXml.textContent = "Copiado";
+      btnCopyXml.textContent = bundle.btnCopiedXml;
       setTimeout(() => {
-        btnCopyXml.textContent = prev;
+        btnCopyXml.textContent = I18n.getBundle(currentLang).btnCopyXml;
       }, 1500);
     } catch (_) {
-      showStatus("Nao foi possivel copiar automaticamente; selecione o texto do XML.", true);
+      showStatusKey("statusCopyError", true);
     }
   });
 
@@ -406,14 +442,16 @@
     event.preventDefault();
     clearStatus();
 
+    const bundle = I18n.getBundle(currentLang);
+
     if (loadedFiles.size === 0 || !entrySelect.value) {
-      showStatus("Adicione pelo menos um arquivo HTML antes de gerar o pacote.", true);
+      showStatusKey("statusNoHtmlError", true);
       return;
     }
 
     if (!titleInput.value.trim()) {
       titleInput.focus();
-      showStatus("Informe um titulo para o modulo no Moodle.", true);
+      showStatusKey("statusNoTitleError", true);
       return;
     }
 
@@ -421,7 +459,7 @@
     idInput.value = cleanId;
 
     btnGenerate.disabled = true;
-    btnGenerate.textContent = "Gerando pacote SCORM 1.2...";
+    btnGenerate.textContent = bundle.btnGenerating;
 
     try {
       const plan = computeEffectivePlan();
@@ -435,7 +473,7 @@
       for (const [path, bytes] of plan.fileMap.entries()) {
         if (path === plan.entryTarget && plan.mode !== "none") {
           const originalHtml = textDecoder.decode(bytes);
-          const patchedHtml = injectScormIntoHtml(originalHtml, plan.mode, "");
+          const patchedHtml = injectScormIntoHtml(originalHtml, plan.mode, "", bundle.scormUi);
           entries.push({ path, data: textEncoder.encode(patchedHtml) });
         } else {
           entries.push({ path, data: bytes });
@@ -454,17 +492,20 @@
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
 
-      showStatus(
-        `Pacote ${cleanId}-scorm12.zip gerado com sucesso (${entries.length} arquivos, ${formatBytes(zipBytes.length)}).`,
-        false
-      );
+      showStatusKey("statusGeneratedTemplate", false, {
+        filename: `${cleanId}-scorm12.zip`,
+        count: entries.length,
+        size: formatBytes(zipBytes.length),
+      });
     } catch (err) {
-      showStatus(`Erro ao gerar o pacote ZIP: ${err?.message || err}`, true);
+      showStatusKey("statusGenerateErrorTemplate", true, {
+        error: err?.message || String(err),
+      });
     } finally {
       btnGenerate.disabled = false;
-      btnGenerate.textContent = "Gerar e baixar SCORM 1.2 (.zip)";
+      btnGenerate.textContent = I18n.getBundle(currentLang).btnGenerate;
     }
   });
 
-  syncFormFromFiles();
+  applyLanguage(currentLang, false);
 })();

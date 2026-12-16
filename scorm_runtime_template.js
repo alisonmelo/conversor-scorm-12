@@ -214,13 +214,23 @@ ${fileTags}
 })();
 `;
 
-  function injectScormIntoHtml(htmlText, mode, relativePrefix) {
+  function injectScormIntoHtml(htmlText, mode, relativePrefix, uiLabels) {
     if (mode === "none") {
       return htmlText;
     }
     if (/scorm_api\.js/i.test(htmlText)) {
       return htmlText;
     }
+
+    const labels = Object.assign(
+      {
+        buttonIdle: "Registrar conclusao no Moodle",
+        buttonDone: "Conclusao registrada",
+        ariaRegion: "Conclusao da atividade SCORM",
+        statusDone: "Conclusao registrada no Moodle.",
+      },
+      uiLabels || {}
+    );
 
     const prefix = relativePrefix || "";
     let snippet = `\n<script src="${prefix}scorm_api.js"></script>\n`;
@@ -234,20 +244,22 @@ ${fileTags}
   })();
 </script>\n`;
     } else if (mode === "button") {
+      const serializedLabels = JSON.stringify(labels);
       snippet += `<script>
   (() => {
+    const L = ${serializedLabels};
     const state = window.Scorm12 ? window.Scorm12.init() : { connected: false, lessonStatus: "incomplete" };
     const isAlreadyDone = state.lessonStatus === "completed" || state.lessonStatus === "passed";
 
     const wrap = document.createElement("div");
     wrap.setAttribute("role", "region");
-    wrap.setAttribute("aria-label", "Conclusao da atividade SCORM");
+    wrap.setAttribute("aria-label", L.ariaRegion);
     wrap.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:2147483000;display:flex;align-items:center;gap:8px;font-family:system-ui,-apple-system,sans-serif;";
 
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.textContent = isAlreadyDone ? "Conclusao registrada" : "Registrar conclusao no Moodle";
-    btn.style.cssText = "min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid #1e3a8a;background:" + (isAlreadyDone ? "#15803d" : "#1e3a8a") + ";color:#ffffff;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 8px 20px rgba(15,23,42,0.18);";
+    btn.textContent = isAlreadyDone ? L.buttonDone : L.buttonIdle;
+    btn.style.cssText = "min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid #3b2d7b;background:" + (isAlreadyDone ? "#15803d" : "#3b2d7b") + ";color:#ffffff;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 8px 20px rgba(24,20,43,0.22);";
     if (isAlreadyDone) {
       btn.style.borderColor = "#15803d";
     }
@@ -260,10 +272,10 @@ ${fileTags}
       if (window.Scorm12) {
         window.Scorm12.markCompleted(100);
       }
-      btn.textContent = "Conclusao registrada";
+      btn.textContent = L.buttonDone;
       btn.style.background = "#15803d";
       btn.style.borderColor = "#15803d";
-      statusLive.textContent = "Conclusao registrada no Moodle.";
+      statusLive.textContent = L.statusDone;
     });
 
     wrap.appendChild(btn);
