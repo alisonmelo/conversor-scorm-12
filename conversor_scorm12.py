@@ -2,6 +2,7 @@
 """Conversor gratuito de HTML ou pasta web para pacote SCORM 1.2 (Moodle)."""
 
 import argparse
+import json
 import re
 import sys
 import unicodedata
@@ -122,6 +123,27 @@ SCORM_API_JS = """(() => {
     return { connected: initialized && Boolean(apiHandle), lessonStatus: currentStatus, scoreRaw: score };
   }
 
+  function recordAssessment(scoreRaw, passed, suspendPayload) {
+    const score = Math.max(0, Math.min(100, Math.round(Number(scoreRaw) || 0)));
+    const nextStatus = passed ? "passed" : "failed";
+    if (currentStatus !== "passed") {
+      currentStatus = nextStatus;
+    } else if (passed) {
+      currentStatus = "passed";
+    }
+    if (initialized && apiHandle) {
+      setValue("cmi.core.score.min", "0");
+      setValue("cmi.core.score.max", "100");
+      setValue("cmi.core.score.raw", String(score));
+      setValue("cmi.core.lesson_status", currentStatus);
+      if (typeof suspendPayload === "string" && suspendPayload.length <= 4000) {
+        setValue("cmi.suspend_data", suspendPayload);
+      }
+      commit();
+    }
+    return { connected: initialized && Boolean(apiHandle), lessonStatus: currentStatus, scoreRaw: score };
+  }
+
   function finish() {
     if (finished || !initialized || !apiHandle) return;
     finished = true;
@@ -146,6 +168,7 @@ SCORM_API_JS = """(() => {
     setValue,
     commit,
     markCompleted,
+    recordAssessment,
     finish,
     formatSessionTime,
   };
@@ -169,7 +192,30 @@ def extract_html_title(html_text: str) -> str:
     return re.sub(r"\s+", " ", match.group(1)).strip()
 
 
-def inject_scorm_into_html(html_text: str, mode: str) -> str:
+DEFAULT_QUIZ_TEMPLATE = {
+    "title": "Atividade Avaliativa",
+    "minScore": 70,
+    "questions": [
+        {
+            "prompt": "Qual arquivo deve ficar na raiz de todo pacote SCORM 1.2?",
+            "options": ["imsmanifest.xml", "package.json", "scorm.txt", "moodle.ini"],
+            "correctIndex": 0,
+        },
+        {
+            "prompt": "Como o Moodle recebe a nota de uma atividade avaliativa SCORM 1.2?",
+            "options": [
+                "Pela API JavaScript do LMS (cmi.core.score.raw)",
+                "Por e-mail automatico ao professor",
+                "Apenas por arquivo PDF anexo",
+                "Por cookie do navegador sem LMS",
+            ],
+            "correctIndex": 0,
+        },
+    ],
+}
+
+
+def inject_scorm_into_html(html_text: str, mode: str, quiz_config: dict | None = None) -> str:
     if mode == "none" or re.search(r"scorm_api\.js", html_text, flags=re.IGNORECASE):
         return html_text
 
@@ -197,7 +243,7 @@ def inject_scorm_into_html(html_text: str, mode: str) -> str:
     const btn = document.createElement("button");
     btn.type = "button";
     btn.textContent = isAlreadyDone ? "Conclusao registrada" : "Registrar conclusao no Moodle";
-    btn.style.cssText = "min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid #1e3a8a;background:" + (isAlreadyDone ? "#15803d" : "#1e3a8a") + ";color:#ffffff;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 8px 20px rgba(15,23,42,0.18);";
+    btn.style.cssText = "min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid #3b2d7b;background:" + (isAlreadyDone ? "#15803d" : "#3b2d7b") + ";color:#ffffff;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 8px 20px rgba(24,20,43,0.22);";
     if (isAlreadyDone) {
       btn.style.borderColor = "#15803d";
     }
@@ -220,6 +266,98 @@ def inject_scorm_into_html(html_text: str, mode: str) -> str:
     wrap.appendChild(statusLive);
     document.body.appendChild(wrap);
   })();
+</script>
+"""
+    elif mode == "quiz":
+        payload = quiz_config or DEFAULT_QUIZ_TEMPLATE
+        serialized_quiz = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
+        snippet += f"""<section id="scorm-quiz-section" aria-labelledby="scorm-quiz-heading" style="max-width:760px;margin:32px auto;padding:24px;border:1px solid #dcd8eb;border-top:4px solid #3b2d7b;border-radius:12px;background:#ffffff;color:#18142b;font-family:system-ui,-apple-system,sans-serif;line-height:1.5;box-shadow:0 8px 24px rgba(59,45,123,0.08);">
+  <h2 id="scorm-quiz-heading" style="margin:0 0 8px;color:#3b2d7b;font-size:1.35rem;"></h2>
+  <p id="scorm-quiz-meta" style="margin:0 0 18px;color:#4b4663;font-size:0.92rem;"></p>
+  <form id="scorm-quiz-form" novalidate></form>
+  <div id="scorm-quiz-feedback" role="status" aria-live="polite" style="display:none;margin-top:16px;padding:12px 14px;border-radius:8px;font-weight:600;font-size:0.95rem;"></div>
+</section>
+<script>
+  (() => {{
+    const Q = {serialized_quiz};
+    const state = window.Scorm12 ? window.Scorm12.init() : {{ connected: false, lessonStatus: "not attempted", suspendData: "" }};
+    const headingEl = document.getElementById("scorm-quiz-heading");
+    const metaEl = document.getElementById("scorm-quiz-meta");
+    const formEl = document.getElementById("scorm-quiz-form");
+    const feedbackEl = document.getElementById("scorm-quiz-feedback");
+    if (!headingEl || !formEl || !feedbackEl) return;
+
+    headingEl.textContent = Q.title || "Atividade Avaliativa";
+    const minScore = Math.max(0, Math.min(100, Number(Q.minScore) || 70));
+    metaEl.textContent = state.connected ? "Avaliacao conectada ao Moodle." : "Preview local (sem Moodle conectado).";
+
+    const showFeedback = (msg, ok) => {{
+      feedbackEl.style.display = "block";
+      feedbackEl.textContent = msg;
+      feedbackEl.style.background = ok ? "#ecfdf5" : "#fef2f2";
+      feedbackEl.style.color = ok ? "#15803d" : "#b91c1c";
+      feedbackEl.style.border = ok ? "1px solid #86efac" : "1px solid #fca5a5";
+    }};
+
+    const questions = Array.isArray(Q.questions) ? Q.questions : [];
+    questions.forEach((item, qIdx) => {{
+      const fs = document.createElement("fieldset");
+      fs.style.cssText = "border:1px solid #dcd8eb;border-radius:8px;padding:14px 16px;margin:0 0 14px;background:#faf9fd;";
+      const lg = document.createElement("legend");
+      lg.style.cssText = "font-weight:700;color:#18142b;padding:0 6px;font-size:0.98rem;";
+      lg.textContent = "Pergunta " + (qIdx + 1) + ": " + item.prompt;
+      fs.appendChild(lg);
+      (item.options || []).forEach((optText, oIdx) => {{
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex;align-items:flex-start;gap:8px;margin-top:8px;";
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "scorm_q_" + qIdx;
+        radio.id = "scorm_q_" + qIdx + "_" + oIdx;
+        radio.value = String(oIdx);
+        radio.style.cssText = "accent-color:#3b2d7b;width:18px;height:18px;margin-top:3px;flex-shrink:0;";
+        const lbl = document.createElement("label");
+        lbl.setAttribute("for", radio.id);
+        lbl.textContent = optText;
+        lbl.style.cssText = "cursor:pointer;color:#18142b;font-size:0.94rem;";
+        row.appendChild(radio);
+        row.appendChild(lbl);
+        fs.appendChild(row);
+      }});
+      formEl.appendChild(fs);
+    }});
+
+    const submitBtn = document.createElement("button");
+    submitBtn.type = "submit";
+    submitBtn.textContent = "Enviar respostas";
+    submitBtn.style.cssText = "min-height:46px;padding:10px 20px;border-radius:8px;border:1px solid #3b2d7b;background:#3b2d7b;color:#ffffff;font-weight:700;font-size:0.95rem;cursor:pointer;";
+    formEl.appendChild(submitBtn);
+
+    formEl.addEventListener("submit", (event) => {{
+      event.preventDefault();
+      if (!questions.length) return;
+      let correct = 0;
+      for (let i = 0; i < questions.length; i += 1) {{
+        const chosen = formEl.querySelector('input[name="scorm_q_' + i + '"]:checked');
+        if (!chosen) {{
+          showFeedback("Responda todas as perguntas antes de enviar.", false);
+          return;
+        }}
+        if (Number(chosen.value) === Number(questions[i].correctIndex)) correct += 1;
+      }}
+      const score = Math.round((correct / questions.length) * 100);
+      const passed = score >= minScore;
+      if (window.Scorm12) {{
+        window.Scorm12.recordAssessment(score, passed, JSON.stringify({{ score, passed }}));
+      }}
+      showFeedback(
+        passed
+          ? `Aprovado! Nota: ${{score}}/100 (${{correct}}/${{questions.length}} acertos).`
+          : `Nota: ${{score}}/100 (${{correct}}/${{questions.length}} acertos). Minimo exigido: ${{minScore}}%.`,
+        passed
+      );
+    }});
+  }})();
 </script>
 """
 
@@ -274,6 +412,7 @@ def convert_to_scorm12(
     mode: str = "button",
     entry: str | None = None,
     rename_to_index: bool = True,
+    quiz_config: dict | None = None,
 ) -> Path:
     if not source_path.exists():
         raise FileNotFoundError(f"Caminho nao encontrado: {source_path}")
@@ -323,7 +462,7 @@ def convert_to_scorm12(
     scorm_api_rel = f"{entry_parent}/scorm_api.js" if entry_parent not in {"", "."} else "scorm_api.js"
 
     if mode != "none":
-        files_map[entry_rel] = inject_scorm_into_html(entry_html_text, mode).encode("utf-8")
+        files_map[entry_rel] = inject_scorm_into_html(entry_html_text, mode, quiz_config=quiz_config).encode("utf-8")
         if scorm_api_rel not in files_map:
             files_map[scorm_api_rel] = SCORM_API_JS.encode("utf-8")
 
@@ -349,10 +488,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--id", dest="identifier", help="Identificador tecnico (slug sem espacos)")
     parser.add_argument(
         "--modo",
-        choices=["button", "on-open", "none"],
+        choices=["button", "quiz", "on-open", "none"],
         default="button",
         help="Como registrar conclusao no Moodle (padrao: button)",
     )
+    parser.add_argument("--quiz", help="Arquivo JSON com perguntas para --modo quiz")
+    parser.add_argument("--nota-minima", type=int, default=70, help="Nota minima (%%) no modo quiz (padrao: 70)")
     parser.add_argument("--entrada", help="Caminho relativo do HTML principal dentro da pasta")
     parser.add_argument(
         "--manter-nome",
@@ -362,6 +503,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--saida", help="Caminho do arquivo .zip de saida")
 
     args = parser.parse_args(argv)
+    quiz_cfg = None
+    if args.modo == "quiz":
+        if args.quiz:
+            quiz_cfg = json.loads(Path(args.quiz).read_text(encoding="utf-8"))
+        else:
+            quiz_cfg = dict(DEFAULT_QUIZ_TEMPLATE)
+        quiz_cfg.setdefault("minScore", args.nota_minima)
+
     try:
         out_zip = convert_to_scorm12(
             source_path=Path(args.origem),
@@ -371,6 +520,7 @@ def main(argv: list[str] | None = None) -> int:
             mode=args.modo,
             entry=args.entrada,
             rename_to_index=not args.manter_nome,
+            quiz_config=quiz_cfg,
         )
     except Exception as exc:
         print(f"Erro: {exc}", file=sys.stderr)

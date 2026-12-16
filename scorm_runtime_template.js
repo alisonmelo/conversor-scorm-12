@@ -184,6 +184,27 @@ ${fileTags}
     return { connected: initialized && Boolean(apiHandle), lessonStatus: currentStatus, scoreRaw: score };
   }
 
+  function recordAssessment(scoreRaw, passed, suspendPayload) {
+    const score = Math.max(0, Math.min(100, Math.round(Number(scoreRaw) || 0)));
+    const nextStatus = passed ? "passed" : "failed";
+    if (currentStatus !== "passed") {
+      currentStatus = nextStatus;
+    } else if (passed) {
+      currentStatus = "passed";
+    }
+    if (initialized && apiHandle) {
+      setValue("cmi.core.score.min", "0");
+      setValue("cmi.core.score.max", "100");
+      setValue("cmi.core.score.raw", String(score));
+      setValue("cmi.core.lesson_status", currentStatus);
+      if (typeof suspendPayload === "string" && suspendPayload.length <= 4000) {
+        setValue("cmi.suspend_data", suspendPayload);
+      }
+      commit();
+    }
+    return { connected: initialized && Boolean(apiHandle), lessonStatus: currentStatus, scoreRaw: score };
+  }
+
   function finish() {
     if (finished || !initialized || !apiHandle) return;
     finished = true;
@@ -208,13 +229,14 @@ ${fileTags}
     setValue,
     commit,
     markCompleted,
+    recordAssessment,
     finish,
     formatSessionTime,
   };
 })();
 `;
 
-  function injectScormIntoHtml(htmlText, mode, relativePrefix, uiLabels) {
+  function injectScormIntoHtml(htmlText, mode, relativePrefix, uiLabels, quizConfig) {
     if (mode === "none") {
       return htmlText;
     }
@@ -228,6 +250,15 @@ ${fileTags}
         buttonDone: "Conclusao registrada",
         ariaRegion: "Conclusao da atividade SCORM",
         statusDone: "Conclusao registrada no Moodle.",
+        submitBtn: "Enviar respostas",
+        retryBtn: "Tentar novamente",
+        answerAllMsg: "Responda todas as perguntas antes de enviar.",
+        passedTemplate: "Aprovado! Nota: {score}/100 ({correct}/{total} acertos).",
+        failedTemplate: "Nota: {score}/100 ({correct}/{total} acertos). Minimo exigido: {minScore}%.",
+        restoredTemplate: "Resultado anterior salvo no Moodle: {score}/100 ({status}).",
+        questionPrefix: "Pergunta",
+        connectedHint: "Nota enviada para o Moodle.",
+        localHint: "Modo preview local (sem Moodle conectado).",
       },
       uiLabels || {}
     );
@@ -281,6 +312,144 @@ ${fileTags}
     wrap.appendChild(btn);
     wrap.appendChild(statusLive);
     document.body.appendChild(wrap);
+  })();
+</script>\n`;
+    } else if (mode === "quiz") {
+      const safeQuiz = Object.assign(
+        { title: "Atividade Avaliativa", minScore: 70, questions: [] },
+        quizConfig || {}
+      );
+      const serializedQuiz = JSON.stringify(safeQuiz).replace(/<\//g, "<\\/");
+      const serializedLabels = JSON.stringify(labels).replace(/<\//g, "<\\/");
+      snippet += `<section id="scorm-quiz-section" aria-labelledby="scorm-quiz-heading" style="max-width:760px;margin:32px auto;padding:24px;border:1px solid #dcd8eb;border-top:4px solid #3b2d7b;border-radius:12px;background:#ffffff;color:#18142b;font-family:system-ui,-apple-system,sans-serif;line-height:1.5;box-shadow:0 8px 24px rgba(59,45,123,0.08);">
+  <h2 id="scorm-quiz-heading" style="margin:0 0 8px;color:#3b2d7b;font-size:1.35rem;"></h2>
+  <p id="scorm-quiz-meta" style="margin:0 0 18px;color:#4b4663;font-size:0.92rem;"></p>
+  <form id="scorm-quiz-form" novalidate></form>
+  <div id="scorm-quiz-feedback" role="status" aria-live="polite" style="display:none;margin-top:16px;padding:12px 14px;border-radius:8px;font-weight:600;font-size:0.95rem;"></div>
+</section>
+<script>
+  (() => {
+    const Q = ${serializedQuiz};
+    const L = ${serializedLabels};
+    const state = window.Scorm12 ? window.Scorm12.init() : { connected: false, lessonStatus: "not attempted", suspendData: "" };
+
+    const headingEl = document.getElementById("scorm-quiz-heading");
+    const metaEl = document.getElementById("scorm-quiz-meta");
+    const formEl = document.getElementById("scorm-quiz-form");
+    const feedbackEl = document.getElementById("scorm-quiz-feedback");
+    if (!headingEl || !formEl || !feedbackEl) return;
+
+    headingEl.textContent = Q.title || "Atividade Avaliativa";
+    const minScore = Math.max(0, Math.min(100, Number(Q.minScore) || 70));
+    metaEl.textContent = state.connected ? L.connectedHint : L.localHint;
+
+    const fmt = (tpl, vars) => {
+      let s = String(tpl || "");
+      for (const [k, v] of Object.entries(vars || {})) {
+        s = s.split("{" + k + "}").join(String(v));
+      }
+      return s;
+    };
+
+    const showFeedback = (msg, ok) => {
+      feedbackEl.style.display = "block";
+      feedbackEl.textContent = msg;
+      feedbackEl.style.background = ok ? "#ecfdf5" : "#fef2f2";
+      feedbackEl.style.color = ok ? "#15803d" : "#b91c1c";
+      feedbackEl.style.border = ok ? "1px solid #86efac" : "1px solid #fca5a5";
+    };
+
+    if (state.suspendData) {
+      try {
+        const saved = JSON.parse(state.suspendData);
+        if (typeof saved.score === "number") {
+          showFeedback(fmt(L.restoredTemplate, { score: saved.score, status: state.lessonStatus }), Boolean(saved.passed));
+        }
+      } catch (_) {
+        // Ignore non-JSON suspend data
+      }
+    }
+
+    const questions = Array.isArray(Q.questions) ? Q.questions : [];
+    questions.forEach((item, qIdx) => {
+      const fs = document.createElement("fieldset");
+      fs.style.cssText = "border:1px solid #dcd8eb;border-radius:8px;padding:14px 16px;margin:0 0 14px;background:#faf9fd;";
+      const lg = document.createElement("legend");
+      lg.style.cssText = "font-weight:700;color:#18142b;padding:0 6px;font-size:0.98rem;";
+      lg.textContent = (L.questionPrefix || "Pergunta") + " " + (qIdx + 1) + ": " + item.prompt;
+      fs.appendChild(lg);
+
+      const opts = Array.isArray(item.options) ? item.options : [];
+      opts.forEach((optText, oIdx) => {
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex;align-items:flex-start;gap:8px;margin-top:8px;";
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "scorm_q_" + qIdx;
+        radio.id = "scorm_q_" + qIdx + "_" + oIdx;
+        radio.value = String(oIdx);
+        radio.style.cssText = "accent-color:#3b2d7b;width:18px;height:18px;margin-top:3px;flex-shrink:0;";
+        const lbl = document.createElement("label");
+        lbl.setAttribute("for", radio.id);
+        lbl.textContent = optText;
+        lbl.style.cssText = "cursor:pointer;color:#18142b;font-size:0.94rem;";
+        row.appendChild(radio);
+        row.appendChild(lbl);
+        fs.appendChild(row);
+      });
+      formEl.appendChild(fs);
+    });
+
+    const actions = document.createElement("div");
+    actions.style.cssText = "display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;";
+
+    const submitBtn = document.createElement("button");
+    submitBtn.type = "submit";
+    submitBtn.textContent = L.submitBtn;
+    submitBtn.style.cssText = "min-height:46px;padding:10px 20px;border-radius:8px;border:1px solid #3b2d7b;background:#3b2d7b;color:#ffffff;font-weight:700;font-size:0.95rem;cursor:pointer;";
+
+    const retryBtn = document.createElement("button");
+    retryBtn.type = "button";
+    retryBtn.textContent = L.retryBtn;
+    retryBtn.hidden = true;
+    retryBtn.style.cssText = "min-height:46px;padding:10px 18px;border-radius:8px;border:1px solid #dcd8eb;background:#ffffff;color:#18142b;font-weight:600;font-size:0.92rem;cursor:pointer;";
+
+    retryBtn.addEventListener("click", () => {
+      formEl.reset();
+      feedbackEl.style.display = "none";
+      retryBtn.hidden = true;
+    });
+
+    actions.appendChild(submitBtn);
+    actions.appendChild(retryBtn);
+    formEl.appendChild(actions);
+
+    formEl.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (questions.length === 0) return;
+      let correctCount = 0;
+      for (let i = 0; i < questions.length; i += 1) {
+        const chosen = formEl.querySelector('input[name="scorm_q_' + i + '"]:checked');
+        if (!chosen) {
+          showFeedback(L.answerAllMsg, false);
+          return;
+        }
+        if (Number(chosen.value) === Number(questions[i].correctIndex)) {
+          correctCount += 1;
+        }
+      }
+
+      const score = Math.round((correctCount / questions.length) * 100);
+      const passed = score >= minScore;
+      if (window.Scorm12) {
+        window.Scorm12.recordAssessment(score, passed, JSON.stringify({ score, passed, correctCount, total: questions.length }));
+      }
+      const msg = passed
+        ? fmt(L.passedTemplate, { score, correct: correctCount, total: questions.length, minScore })
+        : fmt(L.failedTemplate, { score, correct: correctCount, total: questions.length, minScore });
+      showFeedback(msg, passed);
+      retryBtn.hidden = passed;
+    });
   })();
 </script>\n`;
     }

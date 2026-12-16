@@ -2,7 +2,7 @@
 
 # HTML to SCORM 1.2 Converter (Moodle)
 
-A free, open-source, zero-dependency tool to package standalone HTML files, interactive slides, quizzes, or entire static web folders (HTML, CSS, JS, images) into **ADL SCORM 1.2 (`.zip`)** packages ready for **Moodle** and other SCORM 1.2 LMS platforms.
+A free, open-source, zero-dependency tool to package standalone HTML files, interactive slides, quizzes, or entire static web folders (HTML, CSS, JS, images) into **ADL SCORM 1.2 (`.zip`)** packages ready for **Moodle** and other LMS platforms.
 
 * **Live Web App (English):** [https://alisonmelo.github.io/conversor-scorm-12/?lang=en](https://alisonmelo.github.io/conversor-scorm-12/?lang=en)
 * **Live Web App (Português):** [https://alisonmelo.github.io/conversor-scorm-12/?lang=pt](https://alisonmelo.github.io/conversor-scorm-12/?lang=pt)
@@ -12,16 +12,21 @@ A free, open-source, zero-dependency tool to package standalone HTML files, inte
 
 ---
 
-## Features
+## Purpose & Advantages
 
-1. **Single file or full folder support:** Drag and drop a standalone `.html` file or an entire project folder with `index.html`, stylesheets, scripts, and media assets.
-2. **Compliant SCORM 1.2 `imsmanifest.xml`:** Automatically placed at the root of the `.zip` archive with every included asset declared.
-3. **Three completion tracking modes (`scorm_api.js`):**
-   * **Completion button (Recommended):** Injects a clean floating button (*"Mark as completed in Moodle"*) that records `cmi.core.lesson_status = "completed"` and `cmi.core.score.raw = 100`.
-   * **On content launch:** Marks `completed` with score `100` automatically when the learner opens the activity.
-   * **Do not modify HTML:** Packages files and generates `imsmanifest.xml` only, ideal if your content already includes custom SCORM 1.2 calls.
-4. **Multilingual Web UI (`EN` / `PT-BR` / `ES`):** Inspired by the **APONTI Academy** visual identity, with full keyboard accessibility and zero external CDN dependencies.
-5. **Zero-dependency Python 3 CLI:** Built-in script (`conversor_scorm12.py`) for batch automation in CI or local workflows.
+* **Zero cost & zero server dependency:** Runs completely inside your browser (`PT-BR` / `EN` / `ES`) or locally via Python 3 standard library.
+* **Built-in Graded Activity (SCORM 1.2 Quiz):** Need real assessment grades in Moodle? Choose **Graded activity (Quiz)** to append editable multiple-choice questions that compute a `0-100` score and report `cmi.core.score.raw` plus `passed` / `failed` directly to Moodle's Gradebook.
+* **Supports single files or full folders:** Drag and drop a standalone `.html` file or an entire static project with `index.html`, CSS, JS, and images.
+* **Official ADL SCORM 1.2 `imsmanifest.xml`:** Placed automatically at the `.zip` root with every asset declared.
+
+---
+
+## Tracking Modes (`scorm_api.js`)
+
+1. **Completion button:** Injects a subtle corner button (*"Mark as completed in Moodle"*) setting `completed` and score `100`.
+2. **Graded activity (Quiz):** Embeds an accessible quiz builder output with configurable passing percentage (`0-100`) and real Moodle score reporting (`cmi.core.score.raw`, `passed`/`failed`, `cmi.suspend_data`).
+3. **On content launch:** Automatically records `completed` (score `100`) when the learner opens the page.
+4. **Keep HTML as-is:** Generates `imsmanifest.xml` and packages files only, without altering your HTML.
 
 ---
 
@@ -30,32 +35,32 @@ A free, open-source, zero-dependency tool to package standalone HTML files, inte
 1. Open your Moodle course, turn on **Edit mode**, and click **Add an activity or resource**.
 2. Select **SCORM package**.
 3. Give the activity a name and drag the generated `.zip` file into the upload box.
-4. Under **Activity completion**, require status **Completed**, then click **Save and display**.
+4. Under **Activity completion**, require status **Completed** (or **Passed** for Quiz mode), then click **Save and display**.
 
 ---
 
 ## Python CLI Usage (Zero Dependencies)
 
-Run directly with Python 3 standard library only:
-
 ```bash
-# Convert a single HTML file
+# Convert a single HTML file with completion button
 python conversor_scorm12.py presentation.html --titulo "Lesson 01 - QA" --saida lesson01-scorm12.zip
 
-# Convert an entire web folder (HTML + CSS + JS + images)
-python conversor_scorm12.py ./my_project --titulo "AI Testing Workshop" --modo button --saida workshop-scorm12.zip
+# Convert a folder into a graded Quiz SCORM package (min passing score 80%)
+python conversor_scorm12.py ./my_folder --titulo "AI Testing Quiz" --modo quiz --nota-minima 80 --saida quiz-scorm12.zip
 ```
 
 ### CLI Options
-* `--titulo`: Activity title displayed in Moodle (defaults to the HTML `<title>` tag).
-* `--id`: Technical identifier slug used in `imsmanifest.xml` and default `.zip` name.
-* `--modo`: `button` (default), `on-open`, or `none`.
-* `--entrada`: Relative path to the entry HTML file when a folder contains multiple HTML files.
-* `--manter-nome`: Keeps the original HTML filename instead of renaming it to `index.html`.
+* `--titulo`: Activity title displayed in Moodle (defaults to `<title>`).
+* `--id`: Technical slug used in `imsmanifest.xml` and default `.zip` filename.
+* `--modo`: `button` (default), `quiz`, `on-open`, or `none`.
+* `--quiz`: Path to a custom JSON file with questions (`title`, `minScore`, `questions`) for `--modo quiz`.
+* `--nota-minima`: Minimum passing percentage for `--modo quiz` (default: `70`).
+* `--entrada`: Entry HTML path inside a multi-HTML folder.
+* `--manter-nome`: Keeps the original HTML filename instead of renaming to `index.html`.
 * `--saida`: Custom output `.zip` path.
 
 ---
 
 ## License
 
-Released under the **MIT License** ([LICENSE](./LICENSE)). Free for personal, academic, institutional (APONTI / FAP), and commercial use.
+Released under the **MIT License** ([LICENSE](./LICENSE)).

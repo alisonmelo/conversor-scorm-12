@@ -28,6 +28,11 @@
   const manifestPreview = document.getElementById("manifest-preview");
   const cliCmdPreview = document.getElementById("cli-cmd-preview");
   const btnCopyXml = document.getElementById("btn-copy-xml");
+  const quizBuilderPanel = document.getElementById("quiz-builder-panel");
+  const quizTitleInput = document.getElementById("quiz-title");
+  const quizMinScoreInput = document.getElementById("quiz-min-score");
+  const quizQuestionsList = document.getElementById("quiz-questions-list");
+  const btnAddQuestion = document.getElementById("btn-add-question");
 
   const textDecoder = new TextDecoder("utf-8");
   const textEncoder = new TextEncoder();
@@ -37,9 +42,124 @@
   let currentLang = I18n.detectInitialLang();
   let userEditedTitle = false;
   let userEditedId = false;
+  let userEditedQuiz = false;
+  let userEditedQuizTitle = false;
+  let quizQuestions = cloneQuestions(I18n.getBundle(currentLang).defaultQuizQuestions);
   let lastStatusKey = null;
   let lastStatusVars = null;
   let lastStatusIsError = false;
+
+  function cloneQuestions(list) {
+    return (list || []).map((q) => ({
+      prompt: String(q.prompt || ""),
+      options: (q.options || ["", "", "", ""]).slice(0, 4),
+      correctIndex: Number(q.correctIndex) || 0,
+    }));
+  }
+
+  function renderQuizQuestions() {
+    const bundle = I18n.getBundle(currentLang);
+    quizQuestionsList.textContent = "";
+    quizQuestions.forEach((q, qIdx) => {
+      const card = document.createElement("div");
+      card.className = "quiz-q-card";
+
+      const head = document.createElement("div");
+      head.className = "quiz-q-head";
+      const label = document.createElement("strong");
+      label.textContent = t("quizQuestionLabelTemplate", { num: qIdx + 1 });
+      head.appendChild(label);
+
+      if (quizQuestions.length > 1) {
+        const rmBtn = document.createElement("button");
+        rmBtn.type = "button";
+        rmBtn.className = "btn btn-sm";
+        rmBtn.textContent = bundle.quizRemoveQuestion;
+        rmBtn.addEventListener("click", () => {
+          userEditedQuiz = true;
+          quizQuestions.splice(qIdx, 1);
+          renderQuizQuestions();
+        });
+        head.appendChild(rmBtn);
+      }
+      card.appendChild(head);
+
+      const promptInput = document.createElement("input");
+      promptInput.type = "text";
+      promptInput.value = q.prompt;
+      promptInput.placeholder = bundle.quizQuestionPlaceholder;
+      promptInput.setAttribute("aria-label", t("quizQuestionLabelTemplate", { num: qIdx + 1 }));
+      promptInput.addEventListener("input", () => {
+        userEditedQuiz = true;
+        q.prompt = promptInput.value;
+      });
+      card.appendChild(promptInput);
+
+      for (let oIdx = 0; oIdx < 4; oIdx += 1) {
+        if (q.options[oIdx] === undefined) q.options[oIdx] = "";
+        const row = document.createElement("div");
+        row.className = "quiz-opt-row";
+
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = `quiz_correct_${qIdx}`;
+        radio.checked = q.correctIndex === oIdx;
+        radio.setAttribute("aria-label", t("quizOptionPlaceholderTemplate", { num: oIdx + 1 }));
+        radio.addEventListener("change", () => {
+          userEditedQuiz = true;
+          q.correctIndex = oIdx;
+        });
+
+        const optInput = document.createElement("input");
+        optInput.type = "text";
+        optInput.value = q.options[oIdx];
+        optInput.placeholder = t("quizOptionPlaceholderTemplate", { num: oIdx + 1 });
+        optInput.addEventListener("input", () => {
+          userEditedQuiz = true;
+          q.options[oIdx] = optInput.value;
+        });
+
+        row.appendChild(radio);
+        row.appendChild(optInput);
+        card.appendChild(row);
+      }
+
+      quizQuestionsList.appendChild(card);
+    });
+  }
+
+  function syncQuizBuilderVisibility() {
+    quizBuilderPanel.hidden = getSelectedMode() !== "quiz";
+  }
+
+  function collectValidQuizConfig() {
+    const cleaned = [];
+    for (const q of quizQuestions) {
+      const prompt = q.prompt.trim();
+      if (!prompt) continue;
+      const validOpts = [];
+      let mappedCorrect = 0;
+      q.options.forEach((rawOpt, idx) => {
+        const text = rawOpt.trim();
+        if (text) {
+          if (idx === q.correctIndex) {
+            mappedCorrect = validOpts.length;
+          }
+          validOpts.push(text);
+        }
+      });
+      if (validOpts.length >= 2) {
+        cleaned.push({ prompt, options: validOpts, correctIndex: mappedCorrect });
+      }
+    }
+    if (cleaned.length === 0) return null;
+    const minScore = Math.max(0, Math.min(100, parseInt(quizMinScoreInput.value, 10) || 70));
+    return {
+      title: quizTitleInput.value.trim() || I18n.getBundle(currentLang).quizTitleDefault,
+      minScore,
+      questions: cleaned,
+    };
+  }
 
   function t(key, vars) {
     const bundle = I18n.getBundle(currentLang);
@@ -93,6 +213,14 @@
     titleInput.placeholder = bundle.courseTitlePlaceholder;
     idInput.placeholder = bundle.courseIdPlaceholder;
     cliCmdPreview.textContent = bundle.cliCmd;
+    if (!userEditedQuizTitle) {
+      quizTitleInput.value = bundle.quizTitleDefault;
+    }
+    if (!userEditedQuiz) {
+      quizQuestions = cloneQuestions(bundle.defaultQuizQuestions);
+    }
+    renderQuizQuestions();
+    syncQuizBuilderVisibility();
 
     if (lastStatusKey) {
       statusBox.textContent = t(lastStatusKey, lastStatusVars);
@@ -419,7 +547,20 @@
 
   renameToIndexCheckbox.addEventListener("change", updateManifestPreview);
   form.querySelectorAll('input[name="scorm_mode"]').forEach((radio) => {
-    radio.addEventListener("change", updateManifestPreview);
+    radio.addEventListener("change", () => {
+      syncQuizBuilderVisibility();
+      updateManifestPreview();
+    });
+  });
+
+  quizTitleInput.addEventListener("input", () => {
+    userEditedQuizTitle = true;
+  });
+
+  btnAddQuestion.addEventListener("click", () => {
+    userEditedQuiz = true;
+    quizQuestions.push({ prompt: "", options: ["", "", "", ""], correctIndex: 0 });
+    renderQuizQuestions();
   });
 
   btnCopyXml.addEventListener("click", async () => {
@@ -460,6 +601,17 @@
 
     try {
       const plan = computeEffectivePlan();
+      let quizConfig = null;
+      if (plan.mode === "quiz") {
+        quizConfig = collectValidQuizConfig();
+        if (!quizConfig) {
+          showStatusKey("statusQuizEmptyError", true);
+          btnGenerate.disabled = false;
+          btnGenerate.textContent = bundle.btnGenerate;
+          return;
+        }
+      }
+
       const entries = [];
 
       entries.push({
@@ -467,10 +619,11 @@
         data: textEncoder.encode(plan.manifestXml),
       });
 
+      const mergedUiLabels = Object.assign({}, bundle.scormUi, bundle.scormQuizUi);
       for (const [path, bytes] of plan.fileMap.entries()) {
         if (path === plan.entryTarget && plan.mode !== "none") {
           const originalHtml = textDecoder.decode(bytes);
-          const patchedHtml = injectScormIntoHtml(originalHtml, plan.mode, "", bundle.scormUi);
+          const patchedHtml = injectScormIntoHtml(originalHtml, plan.mode, "", mergedUiLabels, quizConfig);
           entries.push({ path, data: textEncoder.encode(patchedHtml) });
         } else {
           entries.push({ path, data: bytes });

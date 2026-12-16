@@ -397,7 +397,7 @@
       color: var(--ink-muted);
     }
 
-    input[type="text"], select {
+    input[type="text"], input[type="number"], select {
       font: inherit;
       font-size: max(1rem, 1em);
       min-height: 48px;
@@ -424,7 +424,7 @@
 
     .mode-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 0.65rem;
     }
 
@@ -468,6 +468,73 @@
       font-size: 0.9rem;
       color: var(--ink-primary);
       margin-bottom: 0.15rem;
+    }
+
+    /* Quiz builder panel */
+    .quiz-panel {
+      border: 1px solid var(--border-hairline);
+      border-left: 4px solid var(--aponti-gold);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-subtle);
+      padding: 1rem 1.1rem;
+      margin-bottom: 1.15rem;
+      display: grid;
+      gap: 0.9rem;
+    }
+
+    .quiz-panel[hidden] {
+      display: none;
+    }
+
+    .quiz-panel h3 {
+      margin: 0;
+      font-size: 0.96rem;
+      color: var(--aponti-indigo);
+    }
+
+    .quiz-questions-list {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .quiz-q-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 0.95rem;
+      display: grid;
+      gap: 0.55rem;
+    }
+
+    .quiz-q-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .quiz-q-head strong {
+      font-size: 0.9rem;
+      color: var(--aponti-indigo);
+    }
+
+    .quiz-opt-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .quiz-opt-row input[type="radio"] {
+      accent-color: var(--aponti-indigo);
+      width: 1.1rem;
+      height: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .quiz-opt-row input[type="text"] {
+      min-height: 40px;
+      padding: 0.4rem 0.65rem;
+      font-size: 0.9rem;
     }
 
     /* Collapsible advanced options */
@@ -730,6 +797,14 @@
                 </span>
               </label>
 
+              <label class="mode-card" for="mode-quiz">
+                <input type="radio" id="mode-quiz" name="scorm_mode" value="quiz">
+                <span>
+                  <strong data-i18n="modeQuizTitle">Atividade avaliativa (Quiz)</strong>
+                  <span data-i18n="modeQuizShort">Adiciona perguntas com nota 0-100 no Moodle</span>
+                </span>
+              </label>
+
               <label class="mode-card" for="mode-on-open">
                 <input type="radio" id="mode-on-open" name="scorm_mode" value="on-open">
                 <span>
@@ -747,6 +822,34 @@
               </label>
             </div>
           </fieldset>
+
+          <section class="quiz-panel" id="quiz-builder-panel" aria-labelledby="quiz-builder-heading" hidden>
+            <div>
+              <h3 id="quiz-builder-heading" data-i18n="quizBuilderHeading">Monte a atividade avaliativa (Quiz SCORM 1.2)</h3>
+              <p class="hint" style="margin: 0.25rem 0 0;" data-i18n="quizBuilderHelp">
+                As perguntas abaixo serão incluídas ao final do HTML e enviarão a nota real (0 a 100) e status passed/failed para o Moodle.
+              </p>
+            </div>
+
+            <div class="fields-row">
+              <div class="form-group" style="margin-block-end: 0;">
+                <label for="quiz-title" data-i18n="quizTitleLabel">Título da avaliação</label>
+                <input type="text" id="quiz-title" name="quiz_title" maxlength="120" value="Atividade Avaliativa">
+              </div>
+
+              <div class="form-group" style="margin-block-end: 0;">
+                <label for="quiz-min-score" data-i18n="quizMinScoreLabel">Nota mínima para aprovação (%)</label>
+                <input type="number" id="quiz-min-score" name="quiz_min_score" min="0" max="100" value="70">
+              </div>
+            </div>
+
+            <span class="hint" data-i18n="quizCorrectHint">Marque o círculo ao lado da alternativa correta:</span>
+            <div class="quiz-questions-list" id="quiz-questions-list"></div>
+
+            <div>
+              <button type="button" class="btn btn-sm" id="btn-add-question" data-i18n="quizAddQuestion">Adicionar pergunta</button>
+            </div>
+          </section>
 
           <details class="advanced-box">
             <summary data-i18n="advancedSummary">Opções avançadas e prévia do imsmanifest.xml</summary>

@@ -12,49 +12,35 @@ Herramienta gratuita, abierta y sin dependencias externas para convertir archivo
 
 ---
 
-## Qué hace esta herramienta
+## Objetivo y Ventajas
 
-1. **Soporta archivo único o carpeta completa:** arrastra un `.html` individual o una carpeta completa con `index.html`, hojas de estilo, scripts e imágenes.
-2. **Genera el `imsmanifest.xml` oficial (ADL SCORM 1.2):** siempre en la raíz del `.zip`, declarando todos los archivos del paquete.
-3. **Tres modos de seguimiento en Moodle (`scorm_api.js`):**
-   * **Botón discreto en la esquina (Recomendado):** mantiene limpio el contenido y muestra un botón *"Registrar finalizacion en Moodle"* que envía `completed` y nota `100`.
-   * **Al abrir el contenido:** registra automáticamente `completed` (nota `100`) en cuanto el estudiante abre la página.
-   * **No modificar HTML:** solo genera `imsmanifest.xml` y empaqueta los archivos si tu contenido ya implementa SCORM 1.2 por su cuenta.
-4. **Interfaz multilingüe (`ES` / `PT-BR` / `EN`):** inspirada en la identidad visual de **APONTI Academy**, accesible por teclado y sin CDN externos.
+* **Objetivo:** Facilitar que docentes y equipos publiquen contenidos web HTML en Moodle como paquetes SCORM 1.2 estándar sin herramientas de pago.
+* **Función de Actividad Evaluativa (Quiz SCORM 1.2):** Permite crear preguntas de opción múltiple directamente en el conversor, calcular la nota (`0-100`) y enviar `cmi.core.score.raw` junto con `passed`/`failed` al libro de calificaciones de Moodle.
+* **Cero costos y privacidad total:** Funciona en el navegador (`ES`, `PT-BR`, `EN`) o por terminal con Python sin dependencias externas.
 
 ---
 
-## Cómo subirlo a Moodle
+## Modos de Seguimiento (`scorm_api.js`)
 
-1. En tu curso de Moodle, activa el **Modo de edición** y haz clic en **Añadir una actividad o recurso**.
-2. Selecciona **Paquete SCORM**.
-3. Arrastra el archivo `.zip` descargado al área de carga.
-4. En **Finalización de actividad**, exige el estado **Completado** y haz clic en **Guardar cambios y mostrar**.
+1. **Botón de finalización:** Inyecta un botón discreto que marca `completed` y nota `100`.
+2. **Actividad evaluativa (Quiz):** Agrega un cuestionario configurable con calificación real (`0-100`) y estado `passed`/`failed`.
+3. **Al abrir:** Registra `completed` (nota `100`) automáticamente al abrir el contenido.
+4. **No modificar HTML:** Solo genera `imsmanifest.xml` y empaqueta los archivos.
 
 ---
 
 ## Versión de Línea de Comandos (Python CLI — Sin Dependencias)
 
-Para automatizar la generación de paquetes desde la terminal (usando únicamente la biblioteca estándar de Python 3):
-
 ```bash
-# Convertir un único archivo HTML
+# Convertir un archivo HTML
 python conversor_scorm12.py presentacion.html --titulo "Clase 01 - QA" --saida clase01-scorm12.zip
 
-# Convertir una carpeta completa con imágenes, CSS y JS
-python conversor_scorm12.py ./mi_carpeta --titulo "Taller IA" --modo button --saida taller-scorm12.zip
+# Convertir una carpeta en modo Quiz evaluativo (nota mínima 80%)
+python conversor_scorm12.py ./mi_carpeta --titulo "Evaluacion IA" --modo quiz --nota-minima 80 --saida quiz-scorm12.zip
 ```
-
-### Opciones del CLI
-* `--titulo`: Título mostrado en Moodle (por defecto usa la etiqueta `<title>` del HTML).
-* `--id`: Identificador técnico del manifiesto y nombre base del `.zip`.
-* `--modo`: `button` (predeterminado), `on-open` o `none`.
-* `--entrada`: Ruta relativa del HTML principal cuando la carpeta contiene varios `.html`.
-* `--manter-nome`: Mantiene el nombre original del HTML en lugar de renombrarlo a `index.html`.
-* `--saida`: Ruta personalizada del archivo `.zip` generado.
 
 ---
 
 ## Licencia
 
-Distribuido bajo licencia **MIT** ([LICENSE](./LICENSE)). Libre para uso personal, académico, institucional y comercial.
+Distribuido bajo licencia **MIT** ([LICENSE](./LICENSE)).
